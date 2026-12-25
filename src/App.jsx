@@ -6,7 +6,6 @@ import AppearanceEditor from './components/AppearanceEditor';
 import AnalyticsView from './components/AnalyticsView';
 import PhonePreview from './components/PhonePreview';
 import PublicBioPage from './components/PublicBioPage';
-import MaghribLandscapeWallpaper from './components/MaghribLandscapeWallpaper';
 import AuthModal from './components/AuthModal';
 import ExportModal from './components/ExportModal';
 import FirebaseModal from './components/FirebaseModal';
@@ -323,13 +322,9 @@ export default function App() {
     );
   }
 
-  // MODE STUDIO EDITOR (WALLPAPER SENJA POHON & BULAN + TAMPILAN MINIMALIS)
+  // MODE STUDIO EDITOR
   return (
-    <div className="min-h-screen relative flex flex-col bg-[#070a14] text-white selection:bg-[#facc15] selection:text-[#070a14]">
-      {/* WALLPAPER PEMANDANGAN SENJA MAGHRIB (POHON, BULAN, GUNUNG) */}
-      <MaghribLandscapeWallpaper className="fixed inset-0 pointer-events-none z-0" />
-
-      {/* NAVBAR */}
+    <div className="min-h-screen flex flex-col bg-[#0b0d14] text-[#eef0f5]">
       <Navbar
         activeTab={activeTab}
         setActiveTab={setActiveTab}
@@ -343,78 +338,73 @@ export default function App() {
         setViewMode={setViewMode}
       />
 
-      {/* WORKSPACE (2-Kolom Desktop Bersih & Terstruktur) */}
-      <main className="relative z-10 flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-7 grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-        {/* LEFT COLUMN: EDITORS */}
-        <div className="lg:col-span-7 space-y-6">
-          {/* BANNER KEAMANAN: Jika belum login sebagai Admin */}
-          {!currentUser && (
-            <div className="maghrib-card p-4 rounded-2xl flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
-              <div className="flex items-center gap-3">
-                <div className="w-9 h-9 rounded-xl bg-[#facc15]/15 text-[#facc15] border border-[#facc15]/40 flex items-center justify-center shrink-0">
-                  <Lock className="w-4 h-4" />
-                </div>
-                <div>
-                  <p className="text-xs font-bold text-white">
-                    Mode Pratinjau Editor (Tamu / Belum Login)
-                  </p>
-                  <p className="text-[11px] text-[#cbd5e1] leading-tight mt-0.5">
-                    Login dengan akun Firebase Admin untuk menyimpan perubahan ke halaman publik.
+      {/* WORKSPACE: Sidebar 240px (lg+) + Fluid Content + Live Preview */}
+      <div className="flex-1 lg:pl-60">
+        <main className="max-w-[1440px] w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 lg:py-8 grid grid-cols-1 xl:grid-cols-12 gap-8 items-start">
+          {/* LEFT COLUMN: EDITORS */}
+          <div className="xl:col-span-7 2xl:col-span-8 space-y-6">
+            {!currentUser && (
+              <div className="ui-panel px-4 py-3 rounded-xl flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
+                <div className="flex items-center gap-3 min-w-0">
+                  <Lock className="w-4 h-4 text-[#7a8296] shrink-0" strokeWidth={1.5} />
+                  <p className="text-[13px] text-[#a3a9b8] leading-snug">
+                    Mode tamu. Masuk dengan akun admin untuk menyimpan perubahan ke halaman publik
                   </p>
                 </div>
+                <button
+                  type="button"
+                  onClick={() => setIsAuthOpen(true)}
+                  className="h-8 px-3 rounded-lg ui-btn-secondary text-[13px] font-medium shrink-0 self-end sm:self-auto"
+                >
+                  Masuk
+                </button>
               </div>
-              <button
-                onClick={() => setIsAuthOpen(true)}
-                className="px-4 py-1.5 rounded-full bg-[#facc15] hover:bg-[#fde047] text-[#070a14] border-2 border-[#070a14] shadow-[2px_2px_0px_#04060e] text-xs font-bold transition shrink-0 self-end sm:self-auto"
-              >
-                Login Admin
-              </button>
-            </div>
-          )}
+            )}
 
-          {activeTab === 'links' && (
-            <LinksEditor
-              links={state.links}
-              setLinks={(newLinks) =>
-                setState((prev) => ({ ...prev, links: newLinks }))
-              }
-              showToast={showToast}
-            />
-          )}
+            {activeTab === 'links' && (
+              <LinksEditor
+                links={state.links}
+                setLinks={(newLinks) =>
+                  setState((prev) => ({ ...prev, links: newLinks }))
+                }
+                showToast={showToast}
+              />
+            )}
 
-          {activeTab === 'appearance' && (
-            <AppearanceEditor
+            {activeTab === 'appearance' && (
+              <AppearanceEditor
+                profile={state.profile}
+                setProfile={(newProfile) =>
+                  setState((prev) => ({ ...prev, profile: newProfile }))
+                }
+                appearance={state.appearance}
+                setAppearance={(newAppearance) =>
+                  setState((prev) => ({ ...prev, appearance: newAppearance }))
+                }
+                showToast={showToast}
+              />
+            )}
+
+            {activeTab === 'analytics' && (
+              <AnalyticsView
+                links={analyticsLinks}
+                analytics={combinedAnalytics}
+                onResetStats={handleResetStats}
+              />
+            )}
+          </div>
+
+          {/* RIGHT COLUMN: LIVE PHONE PREVIEW */}
+          <div className="xl:col-span-5 2xl:col-span-4 xl:sticky xl:top-8 flex justify-center">
+            <PhonePreview
               profile={state.profile}
-              setProfile={(newProfile) =>
-                setState((prev) => ({ ...prev, profile: newProfile }))
-              }
               appearance={state.appearance}
-              setAppearance={(newAppearance) =>
-                setState((prev) => ({ ...prev, appearance: newAppearance }))
-              }
-              showToast={showToast}
+              links={state.links}
+              onLinkClick={handleLinkClick}
             />
-          )}
-
-          {activeTab === 'analytics' && (
-            <AnalyticsView
-              links={analyticsLinks}
-              analytics={combinedAnalytics}
-              onResetStats={handleResetStats}
-            />
-          )}
-        </div>
-
-        {/* RIGHT COLUMN: LIVE PHONE PREVIEW */}
-        <div className="lg:col-span-5 lg:sticky lg:top-24 flex justify-center">
-          <PhonePreview
-            profile={state.profile}
-            appearance={state.appearance}
-            links={state.links}
-            onLinkClick={handleLinkClick}
-          />
-        </div>
-      </main>
+          </div>
+        </main>
+      </div>
 
       {/* MODALS & NOTIFICATIONS */}
       <AuthModal

@@ -1,10 +1,7 @@
 import React, { useState } from 'react';
 import { Share2, Check, SlidersHorizontal } from 'lucide-react';
 import TirakaMascot from './TirakaMascot';
-import {
-  TypewriterRole,
-  KineticHeader,
-} from './SpecialEffects';
+import { TypewriterRole, KineticHeader } from './SpecialEffects';
 import {
   getAppearanceFlags,
   getBioBackgroundProps,
@@ -44,77 +41,69 @@ export default function PublicBioPage({
 
   return (
     <div
-      className={`min-h-screen w-full relative flex flex-col justify-between items-center px-4 py-10 transition-all overflow-hidden ${bg.className}`}
+      className={`min-h-screen w-full relative flex flex-col justify-between items-center px-6 py-8 overflow-x-hidden ${bg.className}`}
       style={bg.style}
     >
       <BioBackgroundLayer appearance={appearance} compact={false} />
 
-      {/* FLOATING TOP ACTION (Studio Mode & Share) */}
-      <div className="relative z-20 w-full max-w-md flex items-center justify-between mb-4">
+      {/* Top minimal utility bar */}
+      <header className="relative z-20 w-full max-w-[440px] flex items-center justify-between">
         {onBackToEditor ? (
           <button
+            type="button"
             onClick={onBackToEditor}
-            className="ghost-pill-btn px-3.5 py-1.5 text-xs font-semibold text-[#cbd5e1] hover:text-white flex items-center gap-1.5"
-            title="Masuk ke Mode Studio Editor"
+            className="h-8 px-3 rounded-lg ui-btn-secondary text-[13px] font-medium text-[#a3a9b8] hover:text-[#eef0f5] flex items-center gap-2 focus:outline-none focus-visible:ring-1 focus-visible:ring-[#f97316]"
+            title="Buka editor"
           >
-            <SlidersHorizontal className="w-3.5 h-3.5 text-[#facc15]" />
-            <span>Studio</span>
+            <SlidersHorizontal className="w-3.5 h-3.5" strokeWidth={1.5} />
+            <span>Editor</span>
           </button>
         ) : (
-          <div></div>
+          <div />
         )}
 
         <button
+          type="button"
           onClick={handleShare}
-          className="ghost-pill-btn p-2.5 text-white hover:text-[#facc15]"
-          title="Bagikan Tautan Profil"
+          aria-label="Bagikan tautan"
+          className="h-8 w-8 rounded-lg ui-btn-secondary flex items-center justify-center text-[#a3a9b8] hover:text-[#eef0f5] focus:outline-none focus-visible:ring-1 focus-visible:ring-[#f97316]"
         >
           {copied ? (
-            <Check className="w-4 h-4 text-emerald-400" />
+            <Check className="w-4 h-4 text-[#4cc38a]" strokeWidth={1.5} />
           ) : (
-            <Share2 className="w-4 h-4 text-[#cbd5e1]" />
+            <Share2 className="w-4 h-4" strokeWidth={1.5} />
           )}
         </button>
-      </div>
+      </header>
 
-      {/* MAIN CONTAINER (Hero-Centric & Minimalis) */}
-      <main className="relative z-10 w-full max-w-md mx-auto flex flex-col items-center text-center">
-        {/* Avatar Bersih */}
-        <div className="relative mb-4">
-          <img
-            src={profile.avatar}
-            alt={profile.name}
-            className="w-24 h-24 rounded-3xl object-cover shadow-xl border-2 border-[#facc15] bg-[#070a14]"
-          />
-        </div>
-
-        {/* Nama */}
-        <KineticHeader
-          text={profile.name}
-          enabled={isKineticOn}
-          size="md"
+      {/* Main profile column */}
+      <main className="relative z-10 w-full max-w-[440px] mx-auto my-8 flex flex-col items-center text-center enter-rise">
+        <img
+          src={profile.avatar}
+          alt={profile.name}
+          className="w-20 h-20 rounded-xl object-cover bg-[#11141c] border border-[rgba(238,240,245,0.1)] mb-4"
         />
 
-        {/* Role (Typewriter Role Indicator) */}
+        <KineticHeader text={profile.name} enabled={isKineticOn} size="md" />
+
         {profile.role && (
-          <div className="mt-1">
+          <div className="mt-1.5">
             <TypewriterRole
               roleText={profile.role}
               enabled={isTypewriterOn}
-              className="text-xs sm:text-sm font-medium text-[#cbd5e1]"
+              className="text-[13px] text-[#a3a9b8]"
             />
           </div>
         )}
 
-        {/* Bio */}
         {profile.bio && (
-          <p className="text-xs sm:text-sm opacity-85 mt-2.5 max-w-sm leading-relaxed px-2">
+          <p className="text-[14px] leading-[1.55] opacity-75 mt-3 max-w-[360px]">
             {profile.bio}
           </p>
         )}
 
-        {/* Links List */}
-        <div className="w-full mt-7 space-y-3 text-left">
+        {/* Links stack */}
+        <div className="w-full mt-8 flex flex-col gap-2 text-left">
           {activeLinks.map((item, idx) => (
             <BioLinkItem
               key={item.id || idx}
@@ -127,15 +116,15 @@ export default function PublicBioPage({
           ))}
         </div>
 
-        {/* INTERACTIVE PET TIRAKA THE TACTICAL KINGFISHER DI HALAMAN PUBLIK */}
+        {/* Floating Tiraka kingfisher (no circle, no label) */}
         {isTirakaPetOn && (
           <TirakaMascot compact={false} customName={profile.name?.split(' ')[0]} />
         )}
       </main>
 
-      {/* FOOTER */}
-      <footer className="relative z-10 mt-10 text-center text-xs opacity-55 space-y-0.5">
-        <p className="font-medium">© {new Date().getFullYear()} {profile.name}</p>
+      {/* Quiet footer */}
+      <footer className="relative z-10 text-center text-[12px] text-[#7a8296] tabular-nums">
+        © {new Date().getFullYear()} {profile.name}
       </footer>
     </div>
   );

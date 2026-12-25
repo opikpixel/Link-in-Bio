@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { X, Download, Copy, Check, Globe, Code2, FileJson, Upload, Edit3 } from 'lucide-react';
+import { X, Download, Copy, Check, Upload } from 'lucide-react';
 import { escapeHtml, getSafeUrl, getSafeImageUrl, sanitizeCssColor } from '../data/defaultState';
 import { getSocialIconSvgMarkup } from './SocialIcon';
 
@@ -31,7 +31,7 @@ export default function ExportModal({
       setCopiedEditor(true);
       setTimeout(() => setCopiedEditor(false), 2000);
     }
-    showToast('Tautan berhasil disalin!');
+    showToast('Tautan disalin');
   };
 
   const handleDownloadBackup = () => {
@@ -40,12 +40,12 @@ export default function ExportModal({
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = `opikz-config-${slug || 'backup'}.json`;
+    a.download = `opiklink-config-${slug || 'backup'}.json`;
     document.body.appendChild(a);
     a.click();
     document.body.removeChild(a);
     URL.revokeObjectURL(url);
-    showToast('File konfigurasi JSON berhasil diunduh!');
+    showToast('Cadangan JSON diunduh');
   };
 
   const handleUploadBackup = (e) => {
@@ -61,10 +61,11 @@ export default function ExportModal({
           onClose();
         }
       } catch (err) {
-        showToast('Gagal membaca file JSON!');
+        showToast('Gagal membaca file JSON');
       }
     };
     reader.readAsText(file);
+    e.target.value = '';
   };
 
   const downloadStandaloneHtml = () => {
@@ -73,19 +74,19 @@ export default function ExportModal({
     const safeRole = escapeHtml(profile.role || '');
     const safeBio = escapeHtml(profile.bio || '');
     const safeAvatar = escapeHtml(getSafeImageUrl(profile.avatar));
-    const safeTextColor = sanitizeCssColor(appearance.textColor, '#FFFFFF');
-    const safeSolidBg = sanitizeCssColor(appearance.solidBgColor, '#070a14');
+    const safeTextColor = sanitizeCssColor(appearance.textColor, '#eef0f5');
+    const safeSolidBg = sanitizeCssColor(appearance.solidBgColor, '#0b0d14');
     const safeCustomBg = getSafeImageUrl(appearance.customImageData).replace(/[<>'"\\()\r\n]/g, (c) =>
       c === '<' ? '\\3c ' : c === '>' ? '\\3e ' : `\\${c}`
     );
-    const overlayAlpha = (appearance.imageOverlayOpacity ?? 45) / 100;
+    const overlayAlpha = (appearance.imageOverlayOpacity ?? 55) / 100;
 
     const bgStyle =
       appearance.bgMode === 'image' && safeCustomBg
-        ? `background: linear-gradient(rgba(7,10,20,${overlayAlpha}), rgba(31,20,48,${overlayAlpha})), url("${safeCustomBg}"); background-size: cover; background-position: center; background-attachment: fixed;`
+        ? `background: linear-gradient(rgba(11,13,20,${overlayAlpha}), rgba(11,13,20,${overlayAlpha})), url("${safeCustomBg}"); background-size: cover; background-position: center; background-attachment: fixed;`
         : appearance.bgMode === 'solid'
         ? `background-color: ${safeSolidBg};`
-        : `background: linear-gradient(-45deg, #070a14, #0f1026, #1f1430, #131129, #070a14); background-size: 300% 300%; animation: aurora 12s ease infinite;`;
+        : `background-color: #0b0d14;`;
 
     const htmlStr = `<!DOCTYPE html>
 <html lang="id">
@@ -95,11 +96,11 @@ export default function ExportModal({
   <title>${safeName}</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
   <style>
     * { -webkit-tap-highlight-color: transparent; box-sizing: border-box; }
     body {
-      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-family: 'Inter', system-ui, sans-serif;
       margin: 0;
       min-height: 100vh;
       color: ${safeTextColor};
@@ -107,107 +108,106 @@ export default function ExportModal({
       display: flex;
       flex-direction: column;
       align-items: center;
-      padding: 48px 16px;
-    }
-    @keyframes aurora {
-      0% { background-position: 0% 50%; }
-      50% { background-position: 100% 50%; }
-      100% { background-position: 0% 50%; }
+      justify-content: space-between;
+      padding: 48px 24px 32px;
+      -webkit-font-smoothing: antialiased;
     }
     .container {
       width: 100%;
-      max-width: 420px;
+      max-width: 440px;
       text-align: center;
     }
     .avatar {
-      width: 96px;
-      height: 96px;
-      border-radius: 28px;
+      width: 80px;
+      height: 80px;
+      border-radius: 12px;
       object-fit: cover;
       margin-bottom: 16px;
-      border: 2px solid #facc15;
-      box-shadow: 0 0 25px rgba(250,204,21,0.25);
+      border: 1px solid rgba(238,240,245,0.1);
+      background: #11141c;
     }
     h1 {
-      font-size: 22px;
-      margin: 0 0 4px;
-      color: #facc15;
+      font-size: 24px;
+      font-weight: 500;
+      margin: 0 0 6px;
       letter-spacing: -0.02em;
     }
     .role {
       font-size: 13px;
-      color: #38bdf8;
-      margin: 0 0 8px;
-      font-family: monospace;
+      color: #a3a9b8;
+      margin: 0 0 12px;
+      font-family: 'JetBrains Mono', monospace;
     }
     .bio {
-      font-size: 13px;
-      color: #cbd5e1;
+      font-size: 14px;
+      color: #a3a9b8;
       margin: 0 auto 32px;
-      line-height: 1.5;
+      max-width: 360px;
+      line-height: 1.55;
     }
     .links-list {
       display: flex;
       flex-direction: column;
-      gap: 12px;
+      gap: 8px;
       text-align: left;
     }
     .link-card {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 14px;
-      padding: 14px 18px;
-      border-radius: 9999px;
-      background: rgba(15, 23, 42, 0.80);
-      color: #FFFFFF;
-      border: 1px solid rgba(129, 140, 248, 0.30);
+      gap: 12px;
+      height: 48px;
+      padding: 0 16px;
+      border-radius: ${appearance.buttonStyle === 'pill-ghost' ? '9999px' : '10px'};
+      background: #11141c;
+      color: #eef0f5;
+      border: 1px solid rgba(238,240,245,0.08);
       text-decoration: none;
-      backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
-      transition: all 0.25s ease;
+      transition: background-color 150ms cubic-bezier(0.22,1,0.36,1), border-color 150ms cubic-bezier(0.22,1,0.36,1);
     }
     .link-card:hover {
-      transform: translateY(-2px);
-      border-color: #facc15;
-      box-shadow: 0 0 18px rgba(250,204,21,0.25);
+      background: #1a1e28;
+      border-color: rgba(238,240,245,0.18);
     }
-    .link-title {
-      font-weight: 700;
-      font-size: 14px;
+    .left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
       flex: 1;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
     }
     .icon-box {
-      width: 34px;
-      height: 34px;
-      border-radius: 9999px;
-      background: #070a14;
-      color: #38bdf8;
-      border: 1px solid rgba(56,189,248,0.4);
+      width: 20px;
+      height: 20px;
+      color: #7a8296;
       display: flex;
       align-items: center;
       justify-content: center;
       flex-shrink: 0;
       overflow: hidden;
+      border-radius: 4px;
     }
     .icon-box img {
       width: 100%;
       height: 100%;
       object-fit: cover;
     }
+    .link-title {
+      font-weight: 500;
+      font-size: 14px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
     .arrow {
-      color: #e11d48;
-      font-family: monospace;
-      font-weight: bold;
-      font-size: 13px;
+      color: #7a8296;
+      font-size: 14px;
+      flex-shrink: 0;
     }
     footer {
-      margin-top: 48px;
-      font-size: 11px;
-      opacity: 0.6;
+      margin-top: 40px;
+      font-size: 12px;
+      color: #7a8296;
       text-align: center;
     }
   </style>
@@ -216,9 +216,8 @@ export default function ExportModal({
   <div class="container">
     ${safeAvatar ? `<img src="${safeAvatar}" alt="${safeName}" class="avatar">` : ''}
     <h1>${safeName}</h1>
-    ${safeRole ? `<p class="role">&gt; ${safeRole}</p>` : ''}
+    ${safeRole ? `<p class="role">${safeRole}</p>` : ''}
     ${safeBio ? `<p class="bio">${safeBio}</p>` : ''}
-    
     <div class="links-list">
       ${activeLinks
         .map((l) => {
@@ -226,25 +225,22 @@ export default function ExportModal({
           const safeTitle = escapeHtml(l.title || '');
           const safeCustomIcon = l.iconType === 'custom' ? escapeHtml(getSafeImageUrl(l.iconValue)) : '';
           const iconMarkup = safeCustomIcon
-            ? `<img src="${safeCustomIcon}" alt="icon">`
+            ? `<img src="${safeCustomIcon}" alt="">`
             : getSocialIconSvgMarkup(l.iconValue);
           const targetAttr = safeHref === '#' ? '' : ' target="_blank" rel="noopener noreferrer"';
           return `
       <a href="${safeHref}"${targetAttr} class="link-card">
-        <div class="icon-box">
-          ${iconMarkup}
+        <div class="left">
+          <div class="icon-box">${iconMarkup}</div>
+          <div class="link-title">${safeTitle}</div>
         </div>
-        <div class="link-title">${safeTitle}</div>
-        <span class="arrow">[↗]</span>
+        <span class="arrow">↗</span>
       </a>`;
         })
         .join('')}
     </div>
-
-    <footer>
-      <p>© ${new Date().getFullYear()} ${safeName} • [ OPIKZ // TIRAKA STUDIO ]</p>
-    </footer>
   </div>
+  <footer>© ${new Date().getFullYear()} ${safeName}</footer>
 </body>
 </html>`;
 
@@ -252,113 +248,108 @@ export default function ExportModal({
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = `index.html`;
+    a.download = 'index.html';
     document.body.appendChild(a);
     a.click();
     document.body.removeChild(a);
     URL.revokeObjectURL(url);
-    showToast('File index.html berhasil diunduh!');
+    showToast('File index.html diunduh');
     onClose();
   };
 
   return (
-    <div className="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
-      <div className="maghrib-card bg-[#070a14]/95 rounded-3xl max-w-lg w-full p-6 space-y-5 shadow-2xl border border-[#818cf8]/30 text-white max-h-[90vh] overflow-y-auto">
-        <div className="flex items-start justify-between">
+    <div className="fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
+      <div className="ui-panel rounded-xl max-w-lg w-full p-6 space-y-5 max-h-[90vh] overflow-y-auto enter-rise">
+        <div className="flex items-start justify-between gap-4">
           <div>
-            <h3 className="text-base font-extrabold text-[#facc15] tracking-tight italic">
-              PUBLIKASI & DOWNLOAD
+            <h3 className="text-[16px] font-medium text-[#eef0f5]">
+              Publikasi dan ekspor
             </h3>
-            <p className="text-xs text-[#cbd5e1]">
-              Opsi publikasi langsung atau ekspor file konfigurasi.
+            <p className="text-[13px] text-[#7a8296] mt-0.5">
+              Salin tautan atau unduh cadangan konfigurasi
             </p>
           </div>
           <button
+            type="button"
             onClick={onClose}
-            className="p-1.5 rounded-full text-[#cbd5e1] hover:text-[#facc15] hover:bg-white/10 transition"
+            aria-label="Tutup"
+            className="h-8 w-8 rounded-lg flex items-center justify-center text-[#7a8296] hover:text-[#eef0f5] hover:bg-[#1a1e28] transition-colors"
           >
-            <X className="w-5 h-5" />
+            <X className="w-4 h-4" strokeWidth={1.5} />
           </button>
         </div>
 
-        {/* TAUTAN PUBLIK VS EDITOR */}
         <div className="space-y-3">
-          <div className="p-4 rounded-2xl border border-[#818cf8]/30 bg-[#0f172a]/85 space-y-2">
-            <div className="flex items-center justify-between">
-              <label className="text-xs font-bold text-[#facc15] flex items-center gap-1.5">
-                <Globe className="w-4 h-4 text-[#38bdf8]" />
-                Tautan Profil Publik (Untuk Pengunjung / Bio)
-              </label>
-              <span className="text-[10px] font-mono bg-[#38bdf8]/15 text-[#38bdf8] border border-[#38bdf8]/35 font-bold px-2 py-0.5 rounded-full">
-                [PUBLIC]
-              </span>
-            </div>
-            <p className="text-[11px] text-[#cbd5e1]">
-              Bagikan link ini ke publik. Pengunjung otomatis melihat halaman profil tanpa panel editor.
-            </p>
+          <div>
+            <label className="block text-[13px] text-[#a3a9b8] mb-1.5">
+              Tautan halaman publik
+            </label>
             <div className="flex items-center gap-2">
               <input
                 type="text"
                 readOnly
                 value={publicUrl}
-                className="flex-1 px-3 py-2 rounded-full bg-[#070a14] border border-[#818cf8]/30 text-xs font-mono text-[#38bdf8] outline-none"
+                className="flex-1 h-9 px-3 rounded-lg ui-input text-[12px] font-mono text-[#a3a9b8]"
               />
               <button
+                type="button"
                 onClick={() => handleCopyLink(publicUrl, true)}
-                className="px-4 py-2 rounded-full bg-[#facc15] hover:bg-[#fde047] text-[#070a14] text-xs font-bold flex items-center gap-1.5 transition shrink-0"
+                className="h-9 px-3.5 rounded-lg ui-btn-primary text-[13px] font-medium flex items-center gap-1.5 shrink-0"
               >
-                {copiedPublic ? <Check className="w-4 h-4" /> : <Copy className="w-4 h-4" />}
+                {copiedPublic ? (
+                  <Check className="w-3.5 h-3.5" strokeWidth={1.5} />
+                ) : (
+                  <Copy className="w-3.5 h-3.5" strokeWidth={1.5} />
+                )}
                 <span>{copiedPublic ? 'Tersalin' : 'Salin'}</span>
               </button>
             </div>
           </div>
 
-          <div className="p-3.5 rounded-2xl border border-[#818cf8]/20 bg-[#0f172a]/60 space-y-1.5">
-            <label className="text-xs font-semibold text-[#cbd5e1] flex items-center gap-1.5">
-              <Edit3 className="w-3.5 h-3.5 text-[#facc15]" />
-              Tautan Khusus Mode Editor (Untuk Anda Sendiri)
+          <div>
+            <label className="block text-[13px] text-[#a3a9b8] mb-1.5">
+              Tautan mode editor
             </label>
             <div className="flex items-center gap-2">
               <input
                 type="text"
                 readOnly
                 value={editorUrl}
-                className="flex-1 px-3 py-1.5 rounded-full bg-[#070a14] border border-[#818cf8]/25 text-xs font-mono text-[#cbd5e1] outline-none"
+                className="flex-1 h-9 px-3 rounded-lg ui-input text-[12px] font-mono text-[#a3a9b8]"
               />
               <button
+                type="button"
                 onClick={() => handleCopyLink(editorUrl, false)}
-                className="ghost-pill-btn px-3.5 py-1.5 text-white text-xs font-semibold flex items-center gap-1.5 shrink-0"
+                className="h-9 px-3.5 rounded-lg ui-btn-secondary text-[13px] font-medium flex items-center gap-1.5 shrink-0"
               >
-                {copiedEditor ? <Check className="w-3.5 h-3.5 text-[#facc15]" /> : <Copy className="w-3.5 h-3.5" />}
+                {copiedEditor ? (
+                  <Check className="w-3.5 h-3.5 text-[#4cc38a]" strokeWidth={1.5} />
+                ) : (
+                  <Copy className="w-3.5 h-3.5" strokeWidth={1.5} />
+                )}
                 <span>{copiedEditor ? 'Tersalin' : 'Salin'}</span>
               </button>
             </div>
           </div>
         </div>
 
-        {/* CADANGKAN & PULIHKAN DATA JSON */}
-        <div className="p-4 rounded-2xl border border-[#38bdf8]/30 bg-[#0f172a]/80 space-y-2">
-          <div>
-            <h4 className="text-xs font-bold text-[#38bdf8] flex items-center gap-1.5">
-              <FileJson className="w-4 h-4 text-[#facc15]" />
-              Cadangkan & Pulihkan Konfigurasi (.json)
-            </h4>
-            <p className="text-[11px] text-[#cbd5e1] mt-0.5">
-              Pindahkan tampilan Anda antar-browser/perangkat dalam 1 klik tanpa hilang.
-            </p>
+        <div className="pt-4 border-t border-[rgba(238,240,245,0.08)] space-y-3">
+          <div className="text-[13px] font-medium text-[#eef0f5]">
+            Cadangan konfigurasi
           </div>
-          <div className="flex items-center gap-2 pt-1">
+          <div className="grid grid-cols-2 gap-2">
             <button
+              type="button"
               onClick={handleDownloadBackup}
-              className="ghost-pill-btn flex-1 py-2 px-3 text-white text-xs font-semibold flex items-center justify-center gap-1.5"
+              className="h-9 px-3 rounded-lg ui-btn-secondary text-[13px] font-medium flex items-center justify-center gap-2"
             >
-              <Download className="w-3.5 h-3.5 text-[#38bdf8]" />
-              <span>Unduh Cadangan (.json)</span>
+              <Download className="w-4 h-4 text-[#a3a9b8]" strokeWidth={1.5} />
+              <span>Unduh JSON</span>
             </button>
 
-            <label className="ghost-pill-btn flex-1 py-2 px-3 text-white text-xs font-semibold flex items-center justify-center gap-1.5 cursor-pointer">
-              <Upload className="w-3.5 h-3.5 text-[#facc15]" />
-              <span>Pulihkan Cadangan</span>
+            <label className="h-9 px-3 rounded-lg ui-btn-secondary text-[13px] font-medium flex items-center justify-center gap-2 cursor-pointer">
+              <Upload className="w-4 h-4 text-[#a3a9b8]" strokeWidth={1.5} />
+              <span>Pulihkan JSON</span>
               <input
                 type="file"
                 accept=".json"
@@ -369,34 +360,22 @@ export default function ExportModal({
           </div>
         </div>
 
-        {/* DOWNLOAD STANDALONE HTML */}
-        <div className="p-4 rounded-2xl border border-[#818cf8]/25 bg-[#0f172a]/75 flex items-center justify-between gap-4">
+        <div className="pt-4 border-t border-[rgba(238,240,245,0.08)] flex items-center justify-between gap-4">
           <div>
-            <h4 className="text-sm font-bold text-white flex items-center gap-1.5">
-              <Download className="w-4 h-4 text-[#facc15]" />
-              Unduh Standalone HTML
-            </h4>
-            <p className="text-xs text-[#cbd5e1] mt-0.5">
-              File HTML mandiri satu halaman yang siap di-hosting di mana saja.
-            </p>
+            <div className="text-[13px] font-medium text-[#eef0f5]">
+              Standalone HTML
+            </div>
+            <div className="text-[12px] text-[#7a8296]">
+              Satu file siap unggah ke hosting statis
+            </div>
           </div>
           <button
+            type="button"
             onClick={downloadStandaloneHtml}
-            className="px-4 py-2 rounded-full bg-[#facc15] hover:bg-[#fde047] text-[#070a14] text-xs font-bold shrink-0 transition shadow-[0_0_12px_rgba(250,204,21,0.3)]"
+            className="h-9 px-4 rounded-lg ui-btn-secondary text-[13px] font-medium shrink-0"
           >
             Unduh HTML
           </button>
-        </div>
-
-        {/* PANDUAN GITHUB PAGES */}
-        <div className="p-3.5 rounded-2xl bg-[#1f1430]/70 border border-[#818cf8]/30 text-xs text-[#cbd5e1] space-y-1">
-          <p className="font-bold text-[#facc15] flex items-center gap-1.5">
-            <Code2 className="w-4 h-4 text-[#38bdf8]" />
-            Deploy Otomatis ke GitHub Pages:
-          </p>
-          <p>
-            Jalankan <code className="bg-[#070a14] text-[#38bdf8] px-1.5 py-0.5 rounded font-mono">npm run deploy</code> untuk mempublikasikan ke branch <code className="bg-[#070a14] text-[#facc15] px-1.5 py-0.5 rounded font-mono">gh-pages</code>.
-          </p>
         </div>
       </div>
     </div>

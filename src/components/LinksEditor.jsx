@@ -5,10 +5,8 @@ import {
   Trash2,
   ArrowUp,
   ArrowDown,
-  Layers,
 } from 'lucide-react';
 import SocialIcon from './SocialIcon';
-import { SectionPillTag, CardStepHeader } from './SpecialEffects';
 import { autoDetectIcon, compressImageFile } from '../data/defaultState';
 
 export default function LinksEditor({ links, setLinks, showToast }) {
@@ -20,7 +18,7 @@ export default function LinksEditor({ links, setLinks, showToast }) {
   const handleAddNew = (e) => {
     e.preventDefault();
     if (!newTitle.trim() || !newUrl.trim()) {
-      showToast('Harap isi judul dan URL tujuan!');
+      showToast('Harap isi judul dan URL tujuan');
       return;
     }
 
@@ -45,7 +43,7 @@ export default function LinksEditor({ links, setLinks, showToast }) {
     setNewTitle('');
     setNewUrl('');
     setShowAddForm(false);
-    showToast('Tautan berhasil ditambahkan!');
+    showToast('Tautan ditambahkan');
   };
 
   const handleCustomLogoUpload = (e, index) => {
@@ -60,8 +58,9 @@ export default function LinksEditor({ links, setLinks, showToast }) {
         iconValue: base64,
       };
       setLinks(updated);
-      showToast('Logo kustom berhasil diunggah!');
+      showToast('Logo tautan diperbarui');
     });
+    e.target.value = '';
   };
 
   const updateLink = (index, field, value) => {
@@ -73,7 +72,7 @@ export default function LinksEditor({ links, setLinks, showToast }) {
   const deleteLink = (index) => {
     const updated = links.filter((_, i) => i !== index);
     setLinks(updated);
-    showToast('Tautan telah dihapus');
+    showToast('Tautan dihapus');
   };
 
   const moveLink = (fromIndex, toIndex) => {
@@ -100,96 +99,95 @@ export default function LinksEditor({ links, setLinks, showToast }) {
     setDraggedIndex(null);
   };
 
+  const activeCount = links.filter((l) => l.enabled !== false).length;
+
   return (
-    <section className="space-y-5">
-      {/* SECTION HEADER (Mengacu pada Referensi Desain Minimalis) */}
-      <div className="space-y-2">
-        <SectionPillTag code="01" label="MANAJEMEN TAUTAN" />
-        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
-          <div>
-            <h1 className="text-xl sm:text-2xl font-extrabold text-white tracking-tight">
-              Daftar Tautan & Navigasi
-            </h1>
-            <p className="text-xs text-[#cbd5e1] mt-0.5">
-              Geser kartu untuk mengatur urutan, atau klik ikon untuk mengganti gambar logo.
-            </p>
-          </div>
-          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#0f172a]/90 border border-slate-700 text-xs font-mono text-[#cbd5e1] self-start sm:self-auto">
-            <Layers className="w-3.5 h-3.5 text-[#38bdf8]" />
-            <span>{links.length} Tautan Tersimpan</span>
-          </div>
+    <section className="space-y-6">
+      {/* Page header */}
+      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+        <div>
+          <h1 className="text-[28px] leading-[1.15] font-medium tracking-[-0.02em] text-[#eef0f5]">
+            Tautan
+          </h1>
+          <p className="text-[14px] text-[#a3a9b8] mt-1">
+            Atur urutan dengan drag, klik ikon untuk mengganti logo
+          </p>
         </div>
+
+        <button
+          type="button"
+          onClick={() => setShowAddForm(!showAddForm)}
+          className="h-9 px-4 rounded-lg ui-btn-primary text-[13px] font-medium flex items-center gap-2 self-start sm:self-auto shrink-0"
+        >
+          <Plus className="w-4 h-4" strokeWidth={1.5} />
+          <span>Tambah tautan</span>
+        </button>
       </div>
 
-      {/* MAIN CONTAINER CARD */}
-      <div className="maghrib-card rounded-3xl p-5 sm:p-6 space-y-5">
-        <div className="flex items-center justify-between gap-3">
-          <CardStepHeader number="01" category="DAFTAR ITEM TAUTAN" status="" />
-          <button
-            onClick={() => setShowAddForm(!showAddForm)}
-            className="px-4 py-2 rounded-full bg-[#facc15] hover:bg-[#fde047] text-[#070a14] border-2 border-[#070a14] shadow-[2px_2px_0px_#04060e] text-xs font-bold flex items-center gap-1.5 transition shrink-0"
-          >
-            <Plus className="w-4 h-4 stroke-[2.5]" />
-            <span>Tambah Tautan</span>
-          </button>
+      {/* Add form */}
+      {showAddForm && (
+        <form
+          onSubmit={handleAddNew}
+          className="ui-panel rounded-xl p-5 space-y-4 enter-rise"
+        >
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label className="block text-[13px] text-[#a3a9b8] mb-1.5">
+                Judul
+              </label>
+              <input
+                type="text"
+                placeholder="Portofolio GitHub"
+                value={newTitle}
+                onChange={(e) => setNewTitle(e.target.value)}
+                className="w-full h-9 px-3 rounded-lg ui-input text-[14px]"
+                autoFocus
+              />
+            </div>
+            <div>
+              <label className="block text-[13px] text-[#a3a9b8] mb-1.5">
+                URL tujuan
+              </label>
+              <input
+                type="text"
+                placeholder="https://github.com/username"
+                value={newUrl}
+                onChange={(e) => setNewUrl(e.target.value)}
+                className="w-full h-9 px-3 rounded-lg ui-input text-[13px] font-mono"
+              />
+            </div>
+          </div>
+          <div className="flex items-center justify-end gap-2">
+            <button
+              type="button"
+              onClick={() => setShowAddForm(false)}
+              className="h-8 px-3 rounded-lg ui-btn-secondary text-[13px] font-medium"
+            >
+              Batal
+            </button>
+            <button
+              type="submit"
+              className="h-8 px-4 rounded-lg ui-btn-primary text-[13px] font-medium"
+            >
+              Simpan
+            </button>
+          </div>
+        </form>
+      )}
+
+      {/* List panel */}
+      <div className="ui-panel rounded-xl overflow-hidden">
+        <div className="px-5 py-3 border-b border-[rgba(238,240,245,0.08)] flex items-center justify-between text-[12px] text-[#7a8296]">
+          <span>Daftar tautan</span>
+          <span className="font-mono tabular-nums">
+            {activeCount} aktif dari {links.length}
+          </span>
         </div>
 
-        {/* FORM TAMBAH TAUTAN BARU */}
-        {showAddForm && (
-          <form
-            onSubmit={handleAddNew}
-            className="tactile-box p-4 rounded-2xl space-y-3"
-          >
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <div>
-                <label className="block text-xs font-semibold text-[#cbd5e1] mb-1">
-                  Judul Tombol
-                </label>
-                <input
-                  type="text"
-                  placeholder="Contoh: Portofolio GitHub"
-                  value={newTitle}
-                  onChange={(e) => setNewTitle(e.target.value)}
-                  className="w-full px-3.5 py-2 rounded-xl bg-[#070a14] border border-slate-700 text-sm text-white placeholder:text-slate-500 focus:outline-none focus:border-[#facc15]"
-                  autoFocus
-                />
-              </div>
-              <div>
-                <label className="block text-xs font-semibold text-[#cbd5e1] mb-1">
-                  URL Tujuan
-                </label>
-                <input
-                  type="text"
-                  placeholder="https://github.com/username"
-                  value={newUrl}
-                  onChange={(e) => setNewUrl(e.target.value)}
-                  className="w-full px-3.5 py-2 rounded-xl bg-[#070a14] border border-slate-700 text-sm font-mono text-white placeholder:text-slate-500 focus:outline-none focus:border-[#facc15]"
-                />
-              </div>
-            </div>
-            <div className="flex items-center justify-end gap-2 pt-1">
-              <button
-                type="button"
-                onClick={() => setShowAddForm(false)}
-                className="ghost-pill-btn px-4 py-1.5 text-xs font-semibold text-[#cbd5e1]"
-              >
-                Batal
-              </button>
-              <button
-                type="submit"
-                className="px-4 py-1.5 rounded-full bg-[#facc15] text-[#070a14] text-xs font-bold hover:bg-[#fde047]"
-              >
-                Simpan
-              </button>
-            </div>
-          </form>
-        )}
-
-        {/* LIST TAUTAN */}
-        <div className="space-y-3">
+        <div className="divide-y divide-[rgba(238,240,245,0.08)]">
           {links.length === 0 ? (
-            <div className="text-center py-10 text-slate-400 text-xs border border-dashed border-slate-700 rounded-2xl">
-              Belum ada tautan. Klik tombol <strong className="text-[#facc15]">+ Tambah Tautan</strong> di atas.
+            <div className="py-12 px-5 text-center text-[13px] text-[#7a8296]">
+              Belum ada tautan. Klik Tambah tautan untuk memulai
             </div>
           ) : (
             links.map((item, idx) => (
@@ -199,37 +197,44 @@ export default function LinksEditor({ links, setLinks, showToast }) {
                 onDragStart={(e) => onDragStart(e, idx)}
                 onDragOver={onDragOver}
                 onDrop={(e) => onDrop(e, idx)}
-                className={`tactile-box rounded-2xl p-3.5 flex items-start sm:items-center gap-3 ${
-                  draggedIndex === idx ? 'opacity-40 border-dashed border-[#facc15]' : ''
+                className={`px-4 py-3 flex items-center gap-3 transition-colors hover:bg-[#1a1e28]/60 ${
+                  draggedIndex === idx ? 'opacity-40 bg-[#1a1e28]' : ''
                 }`}
               >
-                {/* Drag Handle */}
-                <div className="flex flex-col items-center gap-1 text-slate-500 shrink-0">
-                  <span className="cursor-grab hover:text-[#facc15] transition" title="Geser urutan">
-                    <GripVertical className="w-4 h-4" />
+                {/* Drag handle & mobile move */}
+                <div className="flex flex-col items-center text-[#7a8296] shrink-0">
+                  <span
+                    className="cursor-grab hover:text-[#eef0f5] transition-colors p-0.5"
+                    title="Geser urutan"
+                  >
+                    <GripVertical className="w-4 h-4" strokeWidth={1.5} />
                   </span>
-                  <div className="flex flex-col sm:hidden">
+                  <div className="flex sm:hidden gap-1 mt-1">
                     <button
+                      type="button"
                       onClick={() => moveLink(idx, idx - 1)}
                       disabled={idx === 0}
-                      className="disabled:opacity-20 hover:text-[#facc15]"
+                      aria-label="Naikkan"
+                      className="disabled:opacity-20 hover:text-[#eef0f5]"
                     >
-                      <ArrowUp className="w-3.5 h-3.5" />
+                      <ArrowUp className="w-3.5 h-3.5" strokeWidth={1.5} />
                     </button>
                     <button
+                      type="button"
                       onClick={() => moveLink(idx, idx + 1)}
                       disabled={idx === links.length - 1}
-                      className="disabled:opacity-20 hover:text-[#facc15]"
+                      aria-label="Turunkan"
+                      className="disabled:opacity-20 hover:text-[#eef0f5]"
                     >
-                      <ArrowDown className="w-3.5 h-3.5" />
+                      <ArrowDown className="w-3.5 h-3.5" strokeWidth={1.5} />
                     </button>
                   </div>
                 </div>
 
-                {/* Upload / Ganti Logo */}
+                {/* Icon upload */}
                 <label
-                  className="w-11 h-11 rounded-xl bg-[#070a14] border border-slate-700 flex items-center justify-center cursor-pointer overflow-hidden group/icon relative shrink-0 hover:border-[#facc15] transition"
-                  title="Klik untuk ganti ikon"
+                  className="w-9 h-9 rounded-lg bg-[#07080d] border border-[rgba(238,240,245,0.08)] hover:border-[rgba(238,240,245,0.2)] flex items-center justify-center cursor-pointer overflow-hidden shrink-0 transition-colors text-[#a3a9b8]"
+                  title="Ganti ikon"
                 >
                   <input
                     type="file"
@@ -237,26 +242,21 @@ export default function LinksEditor({ links, setLinks, showToast }) {
                     className="hidden"
                     onChange={(e) => handleCustomLogoUpload(e, idx)}
                   />
-                  <div className="text-[#38bdf8] group-hover/icon:text-[#facc15] transition">
-                    <SocialIcon
-                      type={item.iconType}
-                      value={item.iconValue}
-                      className="w-5 h-5"
-                    />
-                  </div>
-                  <div className="absolute inset-0 bg-black/80 hidden group-hover/icon:flex items-center justify-center text-[#facc15] text-[8px] font-mono font-bold">
-                    EDIT
-                  </div>
+                  <SocialIcon
+                    type={item.iconType}
+                    value={item.iconValue}
+                    className="w-4 h-4"
+                  />
                 </label>
 
-                {/* Inputs: Title & URL */}
-                <div className="flex-1 min-w-0 space-y-0.5">
+                {/* Inputs */}
+                <div className="flex-1 min-w-0">
                   <input
                     type="text"
                     value={item.title}
                     onChange={(e) => updateLink(idx, 'title', e.target.value)}
-                    placeholder="Judul Tautan"
-                    className="font-bold text-sm text-white bg-transparent focus:bg-[#070a14] focus:px-2 py-0.5 rounded-lg border border-transparent focus:border-[#facc15]/60 outline-none w-full transition"
+                    placeholder="Judul tautan"
+                    className="w-full text-[14px] font-medium text-[#eef0f5] bg-transparent rounded px-1.5 -ml-1.5 py-0.5 focus:outline-none focus:bg-[#07080d] focus:ring-1 focus:ring-[#f97316]"
                   />
                   <input
                     type="url"
@@ -268,40 +268,48 @@ export default function LinksEditor({ links, setLinks, showToast }) {
                       updated[idx] = {
                         ...updated[idx],
                         url: newUrl,
-                        iconType: detected && item.iconType !== 'custom' ? 'preset' : item.iconType,
-                        iconValue: detected && item.iconType !== 'custom' ? detected : item.iconValue,
+                        iconType:
+                          detected && item.iconType !== 'custom'
+                            ? 'preset'
+                            : item.iconType,
+                        iconValue:
+                          detected && item.iconType !== 'custom'
+                            ? detected
+                            : item.iconValue,
                       };
                       setLinks(updated);
                     }}
                     placeholder="https://..."
-                    className="text-xs text-slate-400 font-mono bg-transparent focus:bg-[#070a14] focus:px-2 py-0.5 rounded-lg border border-transparent focus:border-slate-600 outline-none w-full transition"
+                    className="w-full text-[12px] font-mono text-[#7a8296] bg-transparent rounded px-1.5 -ml-1.5 py-0.5 focus:outline-none focus:bg-[#07080d] focus:text-[#a3a9b8] focus:ring-1 focus:ring-[#f97316]"
                   />
                 </div>
 
-                {/* Clicks & Actions */}
+                {/* Clicks & actions */}
                 <div className="flex items-center gap-2 shrink-0">
-                  <span className="hidden sm:inline-block px-2 py-0.5 rounded-md bg-[#070a14] border border-slate-800 text-[10px] font-mono text-slate-400">
+                  <span className="hidden sm:inline-block text-[12px] font-mono text-[#7a8296] tabular-nums w-16 text-right">
                     {item.clicks || 0} klik
                   </span>
 
                   <button
+                    type="button"
                     onClick={() => updateLink(idx, 'enabled', !item.enabled)}
-                    className={`px-2 py-1 rounded-md text-[10px] font-mono font-bold border transition ${
+                    aria-label={item.enabled ? 'Nonaktifkan tautan' : 'Aktifkan tautan'}
+                    className={`h-7 px-2.5 rounded-md text-[12px] font-medium border transition-colors ${
                       item.enabled
-                        ? 'bg-emerald-500/15 text-emerald-300 border-emerald-500/40'
-                        : 'bg-slate-900 text-slate-500 border-slate-700'
+                        ? 'bg-[#4cc38a]/10 text-[#4cc38a] border-[#4cc38a]/25'
+                        : 'bg-[#07080d] text-[#7a8296] border-[rgba(238,240,245,0.08)]'
                     }`}
-                    title={item.enabled ? 'Klik untuk sembunyikan' : 'Klik untuk aktifkan'}
                   >
-                    {item.enabled ? 'AKTIF' : 'OFF'}
+                    {item.enabled ? 'Aktif' : 'Nonaktif'}
                   </button>
 
                   <button
+                    type="button"
                     onClick={() => deleteLink(idx)}
-                    className="text-slate-500 hover:text-[#e11d48] p-1.5 rounded-lg hover:bg-[#e11d48]/10 transition"
-                    title="Hapus tautan"
+                    aria-label="Hapus tautan"
+                    className="h-7 w-7 rounded-md flex items-center justify-center text-[#7a8296] hover:text-[#e5484d] hover:bg-[#e5484d]/10 transition-colors"
                   >
-                    <Trash2 className="w-4 h-4" />
+                    <Trash2 className="w-4 h-4" strokeWidth={1.5} />
                   </button>
                 </div>
               </div>

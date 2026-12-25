@@ -4,18 +4,28 @@
 
 :root {
   color-scheme: dark;
-  --brand-bg-deep: #070a14;
-  --brand-bg-dusk: #1f1430;
-  --brand-yellow: #facc15;
-  --brand-sky: #38bdf8;
-  --brand-indigo: #818cf8;
-  --brand-rose: #e11d48;
-  --brand-slate: #cbd5e1;
-  accent-color: #facc15;
+  --ink-deep: #07080d;
+  --ink-bg: #0b0d14;
+  --ink-card: #11141c;
+  --ink-raised: #1a1e28;
+  --ink-line: rgba(238, 240, 245, 0.08);
+  --ink-line-strong: rgba(238, 240, 245, 0.14);
+  --ink-text: #eef0f5;
+  --ink-secondary: #a3a9b8;
+  --ink-muted: #7a8296;
+  --accent: #f97316;
+  --ease-unslop: cubic-bezier(0.22, 1, 0.36, 1);
+  accent-color: #f97316;
 }
 
 * {
   -webkit-tap-highlight-color: transparent;
+}
+
+body {
+  font-family: 'Inter', system-ui, -apple-system, sans-serif;
+  background-color: var(--ink-bg);
+  color: var(--ink-text);
 }
 
 ::-webkit-scrollbar {
@@ -23,84 +33,92 @@
   height: 6px;
 }
 ::-webkit-scrollbar-track {
-  background: #070a14;
+  background: var(--ink-deep);
 }
 ::-webkit-scrollbar-thumb {
-  background: #1e293b;
-  border-radius: 9999px;
+  background: rgba(238, 240, 245, 0.12);
+  border-radius: 6px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: #facc15;
+  background: rgba(238, 240, 245, 0.24);
 }
 
-/* =========================================================
-   1. MINIMALIST TACTILE CARDS & MAGHRIB GLASSMORPHISM
-   (Mengacu pada referensi desain kartu bersih + offset shadow)
-   ========================================================= */
-.maghrib-card {
-  background: rgba(11, 15, 29, 0.82);
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
-  border: 2px solid rgba(148, 163, 184, 0.25);
-  box-shadow: 4px 4px 0px rgba(4, 6, 14, 0.9);
+/* Surfaces & hairlines (unslop: depth from surface steps, not glows/offsets) */
+.ui-panel {
+  background-color: var(--ink-card);
+  border: 1px solid var(--ink-line);
 }
 
-.tactile-box {
-  background: rgba(15, 23, 42, 0.88);
-  border: 1.5px solid rgba(148, 163, 184, 0.28);
-  box-shadow: 3px 3px 0px #04060e;
-  transition: all 0.18s ease;
+.ui-surface-raised {
+  background-color: var(--ink-raised);
+  border: 1px solid var(--ink-line);
 }
 
-.tactile-box:hover {
-  border-color: #facc15;
+.ui-row {
+  background-color: var(--ink-card);
+  border: 1px solid var(--ink-line);
+  transition: background-color 150ms var(--ease-unslop), border-color 150ms var(--ease-unslop);
 }
 
-.tactile-tab-active {
-  background: #facc15;
-  color: #070a14;
-  border: 2px solid #070a14;
-  box-shadow: 3px 3px 0px #04060e;
+.ui-row:hover {
+  background-color: var(--ink-raised);
+  border-color: var(--ink-line-strong);
 }
 
-.tactile-tab-inactive {
-  background: rgba(15, 23, 42, 0.85);
-  color: #cbd5e1;
-  border: 1.5px solid rgba(148, 163, 184, 0.28);
-  box-shadow: 2px 2px 0px #04060e;
+.ui-btn-primary {
+  background-color: var(--ink-text);
+  color: var(--ink-bg);
+  border: 1px solid transparent;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18);
+  transition: background-color 150ms var(--ease-unslop), opacity 150ms var(--ease-unslop), transform 120ms var(--ease-unslop);
 }
 
-.tactile-tab-inactive:hover {
-  border-color: #facc15;
-  color: #ffffff;
+.ui-btn-primary:hover {
+  background-color: #ffffff;
 }
 
-/* Ghost Pill Button (Lutfi Brand Identity) */
-.ghost-pill-btn {
-  background: rgba(15, 23, 42, 0.82);
-  border: 1.5px solid rgba(148, 163, 184, 0.3);
-  border-radius: 9999px;
-  transition: all 0.2s ease;
+.ui-btn-primary:active {
+  transform: scale(0.98);
 }
 
-.ghost-pill-btn:hover {
-  border-color: #facc15 !important;
-  transform: translateY(-1px);
+.ui-btn-secondary {
+  background-color: var(--ink-raised);
+  color: var(--ink-text);
+  border: 1px solid var(--ink-line);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  transition: background-color 150ms var(--ease-unslop), border-color 150ms var(--ease-unslop), transform 120ms var(--ease-unslop);
 }
 
-/* Kinetic Typography 3-Layer */
-.kinetic-title {
-  font-style: italic;
+.ui-btn-secondary:hover {
+  background-color: #212633;
+  border-color: var(--ink-line-strong);
 }
 
-.kinetic-outline-text {
-  -webkit-text-stroke: 1px rgba(250, 204, 21, 0.35);
-  color: transparent;
-  font-style: italic;
-  user-select: none;
+.ui-btn-secondary:active {
+  transform: scale(0.98);
 }
 
-/* Typewriter Cursor Blink */
+.ui-input {
+  background-color: var(--ink-deep);
+  color: var(--ink-text);
+  border: 1px solid var(--ink-line);
+  transition: border-color 150ms var(--ease-unslop), background-color 150ms var(--ease-unslop);
+}
+
+.ui-input::placeholder {
+  color: var(--ink-muted);
+}
+
+.ui-input:focus {
+  outline: none;
+  border-color: var(--accent);
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Typewriter cursor */
 @keyframes blinkCursor {
   0%, 49% { opacity: 1; }
   50%, 100% { opacity: 0; }
@@ -108,100 +126,64 @@
 
 .typewriter-cursor {
   display: inline-block;
-  width: 6px;
-  height: 12px;
-  background-color: #facc15;
+  width: 2px;
+  height: 1em;
+  background-color: var(--accent);
   margin-left: 4px;
-  vertical-align: middle;
-  animation: blinkCursor 0.9s infinite;
+  vertical-align: -2px;
+  animation: blinkCursor 1s steps(1) infinite;
 }
 
-/* Animated Aurora Keyframes */
-@keyframes auroraMove {
-  0% { background-position: 0% 50%; }
-  50% { background-position: 100% 50%; }
-  100% { background-position: 0% 50%; }
-}
-
-@keyframes floatOrb {
-  0%, 100% { transform: translate(0px, 0px) scale(1); }
-  33% { transform: translate(25px, -30px) scale(1.12); }
-  66% { transform: translate(-20px, 20px) scale(0.92); }
-}
-
+/* Optional background presets (calm, zero neon glow) */
 .aurora-bg {
-  background-size: 300% 300% !important;
-  animation: auroraMove 12s ease infinite !important;
   position: relative;
   overflow: hidden;
 }
 
-.aurora-bg::before,
-.aurora-bg::after {
-  content: '';
-  position: absolute;
-  width: 260px;
-  height: 260px;
-  border-radius: 50%;
-  filter: blur(55px);
-  opacity: 0.45;
-  pointer-events: none;
-  z-index: 0;
-  animation: floatOrb 10s ease-in-out infinite;
-}
-
-.aurora-bg::before {
-  top: -10%;
-  left: -15%;
-  background: var(--orb-1, rgba(99, 102, 241, 0.35));
-}
-
-.aurora-bg::after {
-  bottom: -10%;
-  right: -15%;
-  background: var(--orb-2, rgba(245, 158, 11, 0.25));
-  animation-delay: -5s;
-}
-
-/* Preset 0: Maghrib Twilight (Signature Lutfi / Opikz) */
 .aurora-maghrib {
-  background: linear-gradient(-45deg, #070a14, #0f1026, #1f1430, #131129, #070a14);
-  --orb-1: rgba(99, 102, 241, 0.32);
-  --orb-2: rgba(245, 158, 11, 0.24);
+  background-color: #0b0d14;
 }
 
-/* Preset Aurora Colors */
 .aurora-northern {
-  background: linear-gradient(-45deg, #090D16, #0D3B2E, #1E1B4B, #064E3B, #311042);
-  --orb-1: #10B981;
-  --orb-2: #6366F1;
+  background: linear-gradient(180deg, #0b0d14 0%, #0d1f1b 100%);
 }
 
 .aurora-sunset {
-  background: linear-gradient(-45deg, #2E1065, #701A75, #BE123C, #FB923C, #4C1D95);
-  --orb-1: #F43F5E;
-  --orb-2: #F59E0B;
+  background: linear-gradient(180deg, #121017 0%, #1e1318 100%);
 }
 
 .aurora-cyber {
-  background: linear-gradient(-45deg, #09090B, #1E1B4B, #0284C7, #7C3AED, #0F172A);
-  --orb-1: #38BDF8;
-  --orb-2: #A855F7;
+  background: linear-gradient(180deg, #0b0d14 0%, #0f1729 100%);
 }
 
 .aurora-matcha {
-  background: linear-gradient(-45deg, #ECFCCB, #D9F99D, #A7F3D0, #FEF08A, #CCFBF1);
-  --orb-1: #34D399;
-  --orb-2: #A3E635;
+  background: linear-gradient(180deg, #f4f6ee 0%, #e7ece0 100%);
 }
 
 .aurora-cotton {
-  background: linear-gradient(-45deg, #FFF1F2, #FCE7F3, #E0E7FF, #F3E8FF, #FFE4E6);
-  --orb-1: #F472B6;
-  --orb-2: #818CF8;
+  background: linear-gradient(180deg, #f7f4f6 0%, #ede8f0 100%);
 }
 
 .glass-btn {
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
+  transition: background-color 150ms var(--ease-unslop), border-color 150ms var(--ease-unslop), transform 120ms var(--ease-unslop);
+}
+
+.glass-btn:active {
+  transform: scale(0.985);
+}
+
+/* Subtle single entrance animation */
+@keyframes fadeRise {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.enter-rise {
+  animation: fadeRise 360ms var(--ease-unslop) both;
 }

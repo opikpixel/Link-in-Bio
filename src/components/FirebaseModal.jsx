@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { X, Flame, Check, RefreshCw, ShieldCheck, ShieldAlert } from 'lucide-react';
+import { X, Check, RefreshCw, ShieldCheck, AlertCircle } from 'lucide-react';
 import {
   getStoredFirebaseConfig,
   saveStoredFirebaseConfig,
@@ -53,9 +53,7 @@ export default function FirebaseModal({
         for (const f of fields) {
           const regex = new RegExp(`['"]?${f}['"]?\\s*:\\s*['"]([^'"]+)['"]`);
           const m = configText.match(regex);
-          if (m) {
-            extracted[f] = m[1];
-          }
+          if (m) extracted[f] = m[1];
         }
         if (extracted.apiKey && extracted.projectId) {
           parsed = extracted;
@@ -63,14 +61,14 @@ export default function FirebaseModal({
       }
 
       if (!parsed || !parsed.apiKey || !parsed.projectId) {
-        throw new Error('Config harus memiliki apiKey dan projectId!');
+        throw new Error('Config harus memiliki apiKey dan projectId');
       }
 
       saveStoredFirebaseConfig(parsed);
       setIsConnected(true);
 
       if (!getCurrentFirebaseUser()) {
-        showToast('Konfigurasi siap! Silakan Login Admin untuk menyinkronkan data.');
+        showToast('Konfigurasi disimpan. Silakan masuk admin untuk sinkronisasi');
         if (onConnected) onConnected();
         return;
       }
@@ -78,17 +76,17 @@ export default function FirebaseModal({
       setSaving(true);
       try {
         await saveBioToCloud(currentState, currentState.slug || 'lutfi');
-        showToast('Data saat ini berhasil diunggah ke Cloud Firestore!');
+        showToast('Data berhasil disinkronkan ke Firestore');
         if (onConnected) onConnected();
       } catch (cloudErr) {
         console.error(cloudErr);
-        showToast('Koneksi tersimpan, pastikan Rules Firestore mengizinkan write untuk akun yang login!');
+        showToast('Koneksi tersimpan, periksa Rules Firestore untuk akun admin');
       } finally {
         setSaving(false);
       }
     } catch (err) {
       console.error(err);
-      showToast('Gagal memproses konfigurasi Firebase! Pastikan format benar.');
+      showToast('Format konfigurasi Firebase tidak valid');
     }
   };
 
@@ -97,7 +95,7 @@ export default function FirebaseModal({
     setIsConnected(false);
     setConfigText('');
     if (onDisconnected) onDisconnected();
-    showToast('Koneksi Firebase telah diputuskan.');
+    showToast('Koneksi Firebase diputuskan');
   };
 
   const handleUseDefault = () => {
@@ -107,59 +105,57 @@ export default function FirebaseModal({
       setIsConnected(true);
       setConfigText(JSON.stringify(defaultCfg, null, 2));
       if (onConnected) onConnected();
-      showToast('Terhubung kembali ke konfigurasi Firebase default.');
+      showToast('Terhubung ke konfigurasi default');
     }
   };
 
   return (
-    <div className="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
-      <div className="maghrib-card bg-[#070a14]/95 rounded-3xl max-w-lg w-full p-6 space-y-5 shadow-2xl max-h-[90vh] overflow-y-auto border border-[#818cf8]/30 text-white">
-        <div className="flex items-start justify-between">
-          <div className="flex items-center gap-2.5">
-            <div className="w-10 h-10 rounded-2xl bg-[#facc15]/15 text-[#facc15] border border-[#facc15]/40 flex items-center justify-center">
-              <Flame className="w-6 h-6 fill-[#facc15]" />
-            </div>
-            <div>
-              <h3 className="text-base font-extrabold text-[#facc15] tracking-tight italic">
-                DATABASE CLOUD FIREBASE
-              </h3>
-              <p className="text-xs text-[#cbd5e1]">
-                Sinkronkan perubahan profil seketika ke pengunjung publik.
-              </p>
-            </div>
+    <div className="fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
+      <div className="ui-panel rounded-xl max-w-lg w-full p-6 space-y-5 max-h-[90vh] overflow-y-auto enter-rise">
+        <div className="flex items-start justify-between gap-4">
+          <div>
+            <h3 className="text-[16px] font-medium text-[#eef0f5]">
+              Cloud database
+            </h3>
+            <p className="text-[13px] text-[#7a8296] mt-0.5">
+              Konfigurasi sinkronisasi Firebase Firestore
+            </p>
           </div>
           <button
+            type="button"
             onClick={onClose}
-            className="p-1.5 rounded-full text-[#cbd5e1] hover:text-[#facc15] hover:bg-white/10 transition"
+            aria-label="Tutup"
+            className="h-8 w-8 rounded-lg flex items-center justify-center text-[#7a8296] hover:text-[#eef0f5] hover:bg-[#1a1e28] transition-colors"
           >
-            <X className="w-5 h-5" />
+            <X className="w-4 h-4" strokeWidth={1.5} />
           </button>
         </div>
 
-        {/* STATUS KONEKSI */}
-        <div className={`p-4 rounded-2xl border flex items-center justify-between ${
-          isConnected
-            ? 'bg-emerald-500/10 border-emerald-500/35 text-emerald-300'
-            : 'bg-[#0f172a] border-[#818cf8]/25 text-[#cbd5e1]'
-        }`}>
-          <div className="flex items-center gap-2.5">
-            <div className={`w-3 h-3 rounded-full ${isConnected ? 'bg-emerald-400 animate-pulse shadow-[0_0_8px_#34d399]' : 'bg-slate-500'}`}></div>
-            <div>
-              <p className="text-xs font-bold text-white">
-                {isConnected ? 'Terhubung ke Cloud Firestore' : 'Belum Terhubung ke Database'}
+        {/* Status */}
+        <div className="p-4 rounded-lg bg-[#07080d] border border-[rgba(238,240,245,0.08)] flex items-center justify-between gap-3">
+          <div className="flex items-center gap-3 min-w-0">
+            <span
+              className={`w-2 h-2 rounded-full shrink-0 ${
+                isConnected ? 'bg-[#4cc38a]' : 'bg-[#7a8296]'
+              }`}
+            />
+            <div className="min-w-0">
+              <p className="text-[13px] font-medium text-[#eef0f5]">
+                {isConnected ? 'Terhubung ke Firestore' : 'Tidak terhubung'}
               </p>
-              <p className="text-[11px] opacity-85">
+              <p className="text-[12px] text-[#7a8296]">
                 {isConnected
-                  ? 'Data Firestore siap disinkronkan secara aman.'
-                  : 'Publik masih membaca data lokal/baku bawaan.'}
+                  ? 'Siap menyinkronkan data profil'
+                  : 'Menggunakan penyimpanan lokal'}
               </p>
             </div>
           </div>
+
           {isConnected ? (
             <button
               type="button"
               onClick={handleDisconnect}
-              className="px-3 py-1 rounded-full text-xs font-semibold text-rose-300 border border-[#e11d48]/40 hover:bg-[#e11d48]/20 transition shrink-0"
+              className="h-8 px-3 rounded-lg border border-[#e5484d]/30 bg-[#e5484d]/10 hover:bg-[#e5484d]/15 text-[#e5484d] text-[12px] font-medium transition-colors shrink-0"
             >
               Putuskan
             </button>
@@ -167,29 +163,23 @@ export default function FirebaseModal({
             <button
               type="button"
               onClick={handleUseDefault}
-              className="px-3 py-1 rounded-full text-xs font-bold text-[#070a14] bg-[#facc15] hover:bg-[#fde047] transition shrink-0"
+              className="h-8 px-3 rounded-lg ui-btn-secondary text-[12px] font-medium shrink-0"
             >
-              Gunakan Default
+              Gunakan default
             </button>
           ) : null}
         </div>
 
-        {/* STATUS AUTH ADMIN */}
-        <div className={`p-3 rounded-2xl border flex items-center justify-between text-xs ${
-          currentUser
-            ? 'bg-[#0f172a] border-[#facc15]/40 text-[#facc15]'
-            : 'bg-[#e11d48]/10 border-[#e11d48]/40 text-rose-200'
-        }`}>
-          <div className="flex items-center gap-2">
+        {/* Admin auth status */}
+        <div className="px-4 py-3 rounded-lg bg-[#07080d] border border-[rgba(238,240,245,0.08)] flex items-center justify-between gap-3 text-[13px]">
+          <div className="flex items-center gap-2.5 min-w-0">
             {currentUser ? (
-              <ShieldCheck className="w-4 h-4 text-[#facc15]" />
+              <ShieldCheck className="w-4 h-4 text-[#4cc38a] shrink-0" strokeWidth={1.5} />
             ) : (
-              <ShieldAlert className="w-4 h-4 text-[#e11d48]" />
+              <AlertCircle className="w-4 h-4 text-[#7a8296] shrink-0" strokeWidth={1.5} />
             )}
-            <span>
-              {currentUser
-                ? `Login sebagai Admin: ${currentUser.email}`
-                : 'Belum Login Admin (Akses Tulis/Simpan Terkunci)'}
+            <span className="text-[#a3a9b8] truncate">
+              {currentUser ? currentUser.email : 'Belum masuk sebagai admin'}
             </span>
           </div>
           {!currentUser && onOpenAuth && (
@@ -199,52 +189,47 @@ export default function FirebaseModal({
                 onClose();
                 onOpenAuth();
               }}
-              className="px-3 py-1 rounded-full bg-[#facc15] text-[#070a14] font-bold hover:bg-[#fde047] transition"
+              className="h-7 px-3 rounded-md ui-btn-secondary text-[12px] font-medium shrink-0"
             >
-              Login
+              Masuk
             </button>
           )}
         </div>
 
-        {/* FORM INPUT CONFIG */}
-        <form onSubmit={handleSaveConfig} className="space-y-3">
+        {/* Config JSON */}
+        <form onSubmit={handleSaveConfig} className="space-y-4">
           <div>
-            <label className="block text-xs font-bold text-[#38bdf8] mb-1">
-              Konfigurasi Firebase:
+            <label className="block text-[13px] text-[#a3a9b8] mb-1.5">
+              Konfigurasi JSON
             </label>
             <textarea
-              rows={6}
+              rows={7}
               value={configText}
               onChange={(e) => setConfigText(e.target.value)}
-              placeholder={`{\n  "apiKey": "AIzaSy...",\n  "authDomain": "projek-anda.firebaseapp.com",\n  "projectId": "projek-anda",\n  "storageBucket": "projek-anda.appspot.com",\n  "messagingSenderId": "...",\n  "appId": "..."\n}`}
-              className="w-full p-3 rounded-xl border border-[#818cf8]/30 text-xs font-mono bg-[#0f172a] text-[#cbd5e1] focus:text-white focus:outline-none focus:border-[#facc15] transition"
+              placeholder={`{\n  "apiKey": "AIzaSy...",\n  "authDomain": "projek-anda.firebaseapp.com",\n  "projectId": "projek-anda"\n}`}
+              className="w-full p-3 rounded-lg ui-input text-[12px] font-mono resize-none"
             />
           </div>
 
-          <div className="flex items-center justify-end gap-2 pt-1">
+          <div className="flex items-center justify-end gap-2">
             <button
               type="button"
               onClick={onClose}
-              className="ghost-pill-btn px-4 py-2 text-xs font-semibold text-[#cbd5e1]"
+              className="h-9 px-4 rounded-lg ui-btn-secondary text-[13px] font-medium"
             >
               Tutup
             </button>
             <button
               type="submit"
               disabled={saving}
-              className="px-5 py-2.5 rounded-full bg-[#facc15] hover:bg-[#fde047] text-[#070a14] text-xs font-bold flex items-center gap-1.5 transition shadow-[0_0_15px_rgba(250,204,21,0.3)] disabled:opacity-50"
+              className="h-9 px-4 rounded-lg ui-btn-primary text-[13px] font-medium flex items-center gap-2 disabled:opacity-50"
             >
               {saving ? (
-                <>
-                  <RefreshCw className="w-3.5 h-3.5 animate-spin" />
-                  <span>Menyinkronkan...</span>
-                </>
+                <RefreshCw className="w-3.5 h-3.5 animate-spin" strokeWidth={1.5} />
               ) : (
-                <>
-                  <Check className="w-4 h-4 stroke-[2.5]" />
-                  <span>Simpan & Sinkronkan</span>
-                </>
+                <Check className="w-3.5 h-3.5" strokeWidth={1.5} />
               )}
+              <span>{saving ? 'Menyimpan' : 'Simpan & sinkron'}</span>
             </button>
           </div>
         </form>

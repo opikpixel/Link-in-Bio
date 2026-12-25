@@ -7,14 +7,32 @@ export default {
   theme: {
     extend: {
       fontFamily: {
-        sans: ['"Plus Jakarta Sans"', 'system-ui', 'sans-serif'],
-        serif: ['"Instrument Serif"', 'serif'],
-        mono: ['"JetBrains Mono"', 'monospace'],
+        sans: ['"Inter"', 'system-ui', '-apple-system', 'sans-serif'],
+        mono: ['"JetBrains Mono"', 'ui-monospace', 'monospace'],
       },
-      boxShadow: {
-        '2xs': '0 1px 2px 0 rgba(0, 0, 0, 0.05)',
-      }
+      colors: {
+        ink: {
+          deep: '#07080d',
+          bg: '#0b0d14',
+          card: '#11141c',
+          raised: '#1a1e28',
+          primary: '#eef0f5',
+          secondary: '#a3a9b8',
+          muted: '#7a8296',
+        },
+        accent: {
+          DEFAULT: '#f97316',
+          soft: 'rgba(249, 115, 22, 0.14)',
+        },
+        semantic: {
+          positive: '#4cc38a',
+          negative: '#e5484d',
+        },
+      },
+      transitionTimingFunction: {
+        unslop: 'cubic-bezier(0.22, 1, 0.36, 1)',
+      },
     },
   },
   plugins: [],
-}
+};

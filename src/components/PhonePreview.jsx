@@ -1,10 +1,6 @@
 import React from 'react';
 import TirakaMascot from './TirakaMascot';
-import {
-  TypewriterRole,
-  KineticHeader,
-  SectionPillTag,
-} from './SpecialEffects';
+import { TypewriterRole, KineticHeader } from './SpecialEffects';
 import {
   getAppearanceFlags,
   getBioBackgroundProps,
@@ -23,65 +19,55 @@ export default function PhonePreview({
   const bg = getBioBackgroundProps(appearance);
 
   return (
-    <div className="flex flex-col items-center">
-      <div className="mb-3">
-        <SectionPillTag code="LIVE" label="MOBILE PREVIEW" />
+    <div className="flex flex-col items-center w-full">
+      <div className="w-full max-w-[336px] flex items-center justify-between mb-3 px-1">
+        <span className="text-[12px] font-medium text-[#a3a9b8]">Pratinjau langsung</span>
+        <span className="inline-flex items-center gap-1.5 text-[12px] font-mono text-[#7a8296]">
+          <span className="w-1.5 h-1.5 rounded-full bg-[#4cc38a]" aria-hidden="true" />
+          Mobile
+        </span>
       </div>
 
-      {/* PHONE FRAME */}
-      <div className="w-[345px] h-[690px] rounded-[48px] p-3 bg-[#070a14] border-2 border-slate-700/80 shadow-[6px_6px_0px_#04060e] relative select-none">
-        {/* DYNAMIC SCREEN */}
+      {/* Outer device frame (surface step + hairline, no hard offset shadow) */}
+      <div className="w-full max-w-[336px] h-[640px] rounded-[20px] p-2 bg-[#07080d] border border-[rgba(238,240,245,0.1)] relative select-none">
         <div
-          className={`w-full h-full rounded-[38px] overflow-y-auto relative flex flex-col justify-between transition-all ${bg.className}`}
+          className={`w-full h-full rounded-[12px] overflow-y-auto relative flex flex-col justify-between ${bg.className}`}
           style={bg.style}
         >
           <BioBackgroundLayer appearance={appearance} compact={true} />
 
-          {/* SCREEN CONTENT */}
-          <div className="relative z-10 px-4 pt-7 pb-6 flex-1 flex flex-col items-center text-center">
-            {/* Phone Speaker Notch */}
-            <div className="w-20 h-3.5 bg-[#070a14]/80 border border-slate-700/70 rounded-full mb-5 flex items-center justify-center">
-              <div className="w-8 h-1 bg-slate-600 rounded-full"></div>
-            </div>
+          <div className="relative z-10 px-4 pt-8 pb-6 flex-1 flex flex-col items-center text-center">
+            <img
+              src={profile.avatar}
+              alt={profile.name}
+              className="w-16 h-16 rounded-xl object-cover bg-[#11141c] border border-[rgba(238,240,245,0.1)] mb-3"
+            />
 
-            {/* Avatar (Bersih tanpa badge tempelan) */}
-            <div className="relative mb-3">
-              <img
-                src={profile.avatar}
-                alt={profile.name}
-                className="w-20 h-20 rounded-2xl object-cover shadow-lg border-2 border-[#facc15] bg-[#070a14]"
-              />
-            </div>
-
-            {/* Nama */}
             <KineticHeader
               text={profile.name || 'Lutfi Alhamsyah'}
               enabled={isKineticOn}
               size="sm"
             />
 
-            {/* Role (Typewriter Indicator) */}
             {profile.role && (
               <div className="mt-1">
                 <TypewriterRole
                   roleText={profile.role}
                   enabled={isTypewriterOn}
-                  className="text-[11px] font-medium text-[#cbd5e1]"
+                  className="text-[12px] text-[#a3a9b8]"
                 />
               </div>
             )}
 
-            {/* Bio */}
             {profile.bio && (
-              <p className="text-xs opacity-80 mt-2 max-w-[255px] leading-relaxed">
+              <p className="text-[12px] opacity-75 mt-2 max-w-[248px] leading-[1.5]">
                 {profile.bio}
               </p>
             )}
 
-            {/* Links List */}
-            <div className="w-full mt-5 space-y-2.5 text-left">
+            <div className="w-full mt-6 flex flex-col gap-2 text-left">
               {activeLinks.length === 0 ? (
-                <div className="text-xs opacity-50 py-8 text-center">
+                <div className="text-[12px] text-[#7a8296] py-8 text-center">
                   Belum ada tautan aktif
                 </div>
               ) : (
@@ -98,15 +84,13 @@ export default function PhonePreview({
               )}
             </div>
 
-            {/* INTERACTIVE PET TIRAKA DI DALAM PREVIEW */}
             {isTirakaPetOn && (
               <TirakaMascot compact={true} customName={profile.name?.split(' ')[0]} />
             )}
           </div>
 
-          {/* Footer in phone */}
-          <div className="relative z-10 pb-4 text-center text-[10px] font-mono opacity-45">
-            © {profile.name}
+          <div className="relative z-10 pb-4 text-center text-[11px] font-mono text-[#7a8296] tabular-nums">
+            © {new Date().getFullYear()} {profile.name}
           </div>
         </div>
       </div>

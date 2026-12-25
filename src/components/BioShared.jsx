@@ -7,12 +7,12 @@ import { getSafeImageUrl, getSafeUrl } from '../data/defaultState';
 
 export function getAppearanceFlags(appearance = {}) {
   return {
-    particleMode: appearance.particleEffect || 'cyber-fireflies',
-    isPillGhost: (appearance.buttonStyle || 'pill-ghost') === 'pill-ghost',
+    particleMode: appearance.particleEffect || 'none',
+    isPillGhost: appearance.buttonStyle === 'pill-ghost',
     isTypewriterOn: appearance.enableTypewriter !== false,
     isKineticOn: Boolean(appearance.enableKineticHeader),
     isTirakaPetOn: appearance.showTirakaPet !== false,
-    isScenicOn: appearance.showScenicLandscape !== false,
+    isScenicOn: Boolean(appearance.showScenicLandscape),
   };
 }
 
@@ -24,9 +24,9 @@ export function getBioBackgroundProps(appearance = {}) {
 
   const style = {
     ...(appearance.bgMode === 'solid'
-      ? { backgroundColor: appearance.solidBgColor || '#070a14' }
+      ? { backgroundColor: appearance.solidBgColor || '#0b0d14' }
       : {}),
-    color: appearance.textColor || '#FFFFFF',
+    color: appearance.textColor || '#eef0f5',
   };
 
   return { className, style };
@@ -37,28 +37,25 @@ export function BioBackgroundLayer({ appearance = {}, compact = false }) {
   const positionClass = compact ? 'absolute' : 'fixed';
   const safeCustomImage = getSafeImageUrl(appearance.customImageData);
   const escapedImageUrl = safeCustomImage.replace(/['"\\()\r\n]/g, (c) => `\\${c}`);
-  const overlayAlpha = (appearance.imageOverlayOpacity ?? 45) / 100;
+  const overlayAlpha = (appearance.imageOverlayOpacity ?? 55) / 100;
 
   return (
     <>
-      {/* Scenic Landscape (Moon, Trees & Mountains) */}
       {appearance.bgMode === 'aurora' && isScenicOn && (
         <MaghribLandscapeWallpaper
           className={`${positionClass} inset-0 pointer-events-none z-0 ${
-            compact ? 'opacity-90' : ''
+            compact ? 'opacity-70' : 'opacity-80'
           }`}
         />
       )}
 
-      {/* Particle Effect Layer */}
       <ParticleEffectLayer mode={particleMode} compact={compact} />
 
-      {/* Custom Image Wallpaper Layer */}
       {appearance.bgMode === 'image' && safeCustomImage && (
         <div
           className={`${positionClass} inset-0 bg-cover bg-center z-0 pointer-events-none`}
           style={{
-            backgroundImage: `linear-gradient(rgba(7,10,20,${overlayAlpha}), rgba(31,20,48,${overlayAlpha})), url("${escapedImageUrl}")`,
+            backgroundImage: `linear-gradient(rgba(11,13,20,${overlayAlpha}), rgba(11,13,20,${overlayAlpha})), url("${escapedImageUrl}")`,
           }}
         />
       )}
@@ -69,34 +66,23 @@ export function BioBackgroundLayer({ appearance = {}, compact = false }) {
 export function BioLinkItem({ item, appearance = {}, isPillGhost, compact = false, onLinkClick }) {
   const safeHref = getSafeUrl(item.url);
 
-  const linkStyle = isPillGhost
-    ? {
-        background: 'rgba(15, 23, 42, 0.82)',
-        color: appearance.cardTextColor || '#FFFFFF',
-      }
-    : {
-        background: appearance.cardBgColor || 'rgba(15, 23, 42, 0.80)',
-        color: appearance.cardTextColor || '#FFFFFF',
-        border: '1.5px solid rgba(148, 163, 184, 0.28)',
-      };
+  const linkStyle = {
+    backgroundColor: appearance.cardBgColor || '#11141c',
+    color: appearance.cardTextColor || '#eef0f5',
+    borderColor: 'rgba(238, 240, 245, 0.08)',
+  };
 
   const containerClass = compact
-    ? `glass-btn flex items-center gap-3 w-full py-2.5 px-3.5 transition-all duration-200 active:scale-[0.98] group ${
-        isPillGhost ? 'ghost-pill-btn rounded-full' : 'rounded-2xl hover:border-[#facc15]'
+    ? `glass-btn flex items-center gap-3 w-full h-11 px-3 border hover:border-[rgba(238,240,245,0.18)] focus:outline-none focus-visible:ring-1 focus-visible:ring-[#f97316] group ${
+        isPillGhost ? 'rounded-full' : 'rounded-lg'
       }`
-    : `glass-btn flex items-center justify-between gap-3 w-full p-3.5 sm:p-4 transition-all duration-200 active:scale-[0.98] group ${
-        isPillGhost
-          ? 'ghost-pill-btn rounded-full'
-          : 'rounded-2xl hover:-translate-y-0.5 hover:border-[#facc15]'
+    : `glass-btn flex items-center justify-between gap-3 w-full h-12 px-4 border hover:border-[rgba(238,240,245,0.18)] focus:outline-none focus-visible:ring-1 focus-visible:ring-[#f97316] group ${
+        isPillGhost ? 'rounded-full' : 'rounded-[10px]'
       }`;
 
   const iconBoxClass = compact
-    ? `w-8 h-8 flex items-center justify-center shrink-0 overflow-hidden border border-slate-700 bg-[#070a14]/80 text-[#38bdf8] group-hover:text-[#facc15] group-hover:border-[#facc15]/60 transition ${
-        isPillGhost ? 'rounded-full' : 'rounded-xl'
-      }`
-    : `w-10 h-10 bg-[#070a14]/80 flex items-center justify-center shrink-0 overflow-hidden border border-slate-700 text-[#38bdf8] group-hover:text-[#facc15] group-hover:border-[#facc15]/60 transition ${
-        isPillGhost ? 'rounded-full' : 'rounded-xl'
-      }`;
+    ? 'w-5 h-5 flex items-center justify-center shrink-0 text-[#7a8296] group-hover:text-[#eef0f5] transition-colors overflow-hidden rounded'
+    : 'w-5 h-5 flex items-center justify-center shrink-0 text-[#7a8296] group-hover:text-[#eef0f5] transition-colors overflow-hidden rounded';
 
   return (
     <a
@@ -109,33 +95,26 @@ export function BioLinkItem({ item, appearance = {}, isPillGhost, compact = fals
       style={linkStyle}
       className={containerClass}
     >
-      <div className={compact ? 'flex items-center gap-3 min-w-0 flex-1' : 'flex items-center gap-3.5 min-w-0'}>
+      <div className="flex items-center gap-3 min-w-0 flex-1">
         <div className={iconBoxClass}>
           <SocialIcon
             type={item.iconType}
             value={item.iconValue}
-            className={compact ? 'w-4 h-4' : 'w-5 h-5'}
+            className="w-4 h-4"
           />
         </div>
-        {compact ? (
-          <div className="font-semibold text-xs sm:text-sm truncate flex-1 group-hover:text-[#facc15] transition">
-            {item.title}
-          </div>
-        ) : (
-          <div className="min-w-0">
-            <h2 className="font-bold text-sm sm:text-base truncate group-hover:text-[#facc15] transition">
-              {item.title}
-            </h2>
-          </div>
-        )}
+        <span
+          className={`font-medium truncate ${
+            compact ? 'text-[13px]' : 'text-[14px]'
+          }`}
+        >
+          {item.title}
+        </span>
       </div>
 
       <ArrowUpRight
-        className={
-          compact
-            ? 'w-4 h-4 opacity-50 group-hover:opacity-100 group-hover:text-[#facc15] transition shrink-0'
-            : 'w-5 h-5 opacity-55 group-hover:opacity-100 group-hover:text-[#facc15] group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition shrink-0'
-        }
+        strokeWidth={1.5}
+        className="w-4 h-4 text-[#7a8296] group-hover:text-[#f97316] transition-colors shrink-0"
       />
     </a>
   );
