@@ -6,8 +6,6 @@ import {
   ArrowUp,
   ArrowDown,
   Layers,
-  Check,
-  X,
 } from 'lucide-react';
 import SocialIcon from './SocialIcon';
 import { SectionPillTag, CardStepHeader } from './SpecialEffects';

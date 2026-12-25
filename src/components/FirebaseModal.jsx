@@ -1,14 +1,28 @@
 import React, { useState, useEffect } from 'react';
 import { X, Flame, Check, RefreshCw, ShieldCheck, ShieldAlert } from 'lucide-react';
-import { getStoredFirebaseConfig } from '../firebase/config';
+import {
+  getStoredFirebaseConfig,
+  saveStoredFirebaseConfig,
+  clearStoredFirebaseConfig,
+  setFirebaseDisconnected,
+  hasDefaultFirebaseConfig,
+} from '../firebase/config';
 import { saveBioToCloud } from '../firebase/bioService';
 import { getCurrentFirebaseUser } from '../firebase/authService';
 
-export default function FirebaseModal({ isOpen, onClose, currentState, showToast, onConnected, onOpenAuth }) {
+export default function FirebaseModal({
+  isOpen,
+  onClose,
+  currentState,
+  currentUser,
+  showToast,
+  onConnected,
+  onDisconnected,
+  onOpenAuth,
+}) {
   const [configText, setConfigText] = useState('');
   const [isConnected, setIsConnected] = useState(false);
   const [saving, setSaving] = useState(false);
-  const currentUser = getCurrentFirebaseUser();
 
   useEffect(() => {
     if (isOpen) {
@@ -18,6 +32,7 @@ export default function FirebaseModal({ isOpen, onClose, currentState, showToast
         setConfigText(JSON.stringify(stored, null, 2));
       } else {
         setIsConnected(false);
+        setConfigText('');
       }
     }
   }, [isOpen]);
@@ -51,9 +66,8 @@ export default function FirebaseModal({ isOpen, onClose, currentState, showToast
         throw new Error('Config harus memiliki apiKey dan projectId!');
       }
 
-      localStorage.setItem('opiklink_firebase_config', JSON.stringify(parsed));
+      saveStoredFirebaseConfig(parsed);
       setIsConnected(true);
-      showToast('Konfigurasi Firebase tersimpan!');
 
       if (!getCurrentFirebaseUser()) {
         showToast('Konfigurasi siap! Silakan Login Admin untuk menyinkronkan data.');
@@ -79,15 +93,27 @@ export default function FirebaseModal({ isOpen, onClose, currentState, showToast
   };
 
   const handleDisconnect = () => {
-    localStorage.removeItem('opiklink_firebase_config');
+    clearStoredFirebaseConfig();
     setIsConnected(false);
     setConfigText('');
+    if (onDisconnected) onDisconnected();
     showToast('Koneksi Firebase telah diputuskan.');
+  };
+
+  const handleUseDefault = () => {
+    setFirebaseDisconnected(false);
+    const defaultCfg = getStoredFirebaseConfig();
+    if (defaultCfg) {
+      setIsConnected(true);
+      setConfigText(JSON.stringify(defaultCfg, null, 2));
+      if (onConnected) onConnected();
+      showToast('Terhubung kembali ke konfigurasi Firebase default.');
+    }
   };
 
   return (
     <div className="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
-      <div className="maghrib-glass tech-corner-box bg-[#070a14]/95 rounded-3xl max-w-lg w-full p-6 space-y-5 shadow-2xl max-h-[90vh] overflow-y-auto border border-[#818cf8]/30 text-white">
+      <div className="maghrib-card bg-[#070a14]/95 rounded-3xl max-w-lg w-full p-6 space-y-5 shadow-2xl max-h-[90vh] overflow-y-auto border border-[#818cf8]/30 text-white">
         <div className="flex items-start justify-between">
           <div className="flex items-center gap-2.5">
             <div className="w-10 h-10 rounded-2xl bg-[#facc15]/15 text-[#facc15] border border-[#facc15]/40 flex items-center justify-center">
@@ -129,14 +155,23 @@ export default function FirebaseModal({ isOpen, onClose, currentState, showToast
               </p>
             </div>
           </div>
-          {isConnected && (
+          {isConnected ? (
             <button
+              type="button"
               onClick={handleDisconnect}
-              className="px-3 py-1 rounded-full text-xs font-semibold text-rose-300 border border-[#e11d48]/40 hover:bg-[#e11d48]/20 transition"
+              className="px-3 py-1 rounded-full text-xs font-semibold text-rose-300 border border-[#e11d48]/40 hover:bg-[#e11d48]/20 transition shrink-0"
             >
               Putuskan
             </button>
-          )}
+          ) : hasDefaultFirebaseConfig() ? (
+            <button
+              type="button"
+              onClick={handleUseDefault}
+              className="px-3 py-1 rounded-full text-xs font-bold text-[#070a14] bg-[#facc15] hover:bg-[#fde047] transition shrink-0"
+            >
+              Gunakan Default
+            </button>
+          ) : null}
         </div>
 
         {/* STATUS AUTH ADMIN */}

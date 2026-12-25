@@ -134,17 +134,28 @@ export function TypewriterRole({ roleText = '', enabled = true, className = '' }
   }, [roleText]);
 
   useEffect(() => {
+    setDisplayText('');
+    setRoleIndex(0);
+    setIsDeleting(false);
+  }, [roleText]);
+
+  useEffect(() => {
     if (!enabled) return;
 
     const currentFullText = roles[roleIndex % roles.length] || '';
     const typeSpeed = isDeleting ? 35 : 70;
+    let isCancelled = false;
+    let pauseTimer;
 
     const timer = setTimeout(() => {
+      if (isCancelled) return;
       if (!isDeleting) {
         const next = currentFullText.slice(0, displayText.length + 1);
         setDisplayText(next);
         if (next === currentFullText) {
-          setTimeout(() => setIsDeleting(true), roles.length > 1 ? 1600 : 3500);
+          pauseTimer = setTimeout(() => {
+            if (!isCancelled) setIsDeleting(true);
+          }, roles.length > 1 ? 1600 : 3500);
         }
       } else {
         const next = currentFullText.slice(0, displayText.length - 1);
@@ -156,7 +167,11 @@ export function TypewriterRole({ roleText = '', enabled = true, className = '' }
       }
     }, typeSpeed);
 
-    return () => clearTimeout(timer);
+    return () => {
+      isCancelled = true;
+      clearTimeout(timer);
+      clearTimeout(pauseTimer);
+    };
   }, [displayText, isDeleting, roleIndex, roles, enabled]);
 
   if (!enabled) {

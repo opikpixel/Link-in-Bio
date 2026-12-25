@@ -165,7 +165,7 @@
 
 /* Preset 0: Maghrib Twilight (Signature Lutfi / Opikz) */
 .aurora-maghrib {
-  background: linear-gradient(180deg, #070a14 0%, #0f1026 45%, #1f1430 100%);
+  background: linear-gradient(-45deg, #070a14, #0f1026, #1f1430, #131129, #070a14);
   --orb-1: rgba(99, 102, 241, 0.32);
   --orb-2: rgba(245, 158, 11, 0.24);
 }

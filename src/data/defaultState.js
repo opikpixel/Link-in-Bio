@@ -168,6 +168,40 @@ export function autoDetectIcon(url) {
   return null;
 }
 
+export function getSafeUrl(url) {
+  if (!url || typeof url !== 'string') return '#';
+  const trimmed = url.trim();
+  if (!trimmed) return '#';
+  if (/^(https?:|mailto:|tel:)/i.test(trimmed)) return trimmed;
+  if (trimmed.startsWith('/')) return trimmed;
+  return '#';
+}
+
+export function getSafeImageUrl(url) {
+  if (!url || typeof url !== 'string') return '';
+  const trimmed = url.trim();
+  if (/^(https?:|data:image\/)/i.test(trimmed)) return trimmed;
+  return '';
+}
+
+export function escapeHtml(str) {
+  return String(str ?? '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
+export function sanitizeCssColor(value, fallback = '#FFFFFF') {
+  if (!value || typeof value !== 'string') return fallback;
+  const trimmed = value.trim();
+  if (/^#([0-9a-fA-F]{3}|[0-9a-fA-F]{4}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})$/.test(trimmed)) return trimmed;
+  if (/^(rgb|rgba|hsl|hsla)\(\s*[\d.,%\s/]+\)$/i.test(trimmed)) return trimmed;
+  if (/^[a-zA-Z]+$/.test(trimmed)) return trimmed;
+  return fallback;
+}
+
 export function compressImageFile(file, maxWidth, quality, cb) {
   const reader = new FileReader();
   reader.onload = (e) => {

@@ -1,6 +1,9 @@
-import { initializeApp, getApps, getApp } from 'firebase/app';
+import { initializeApp, getApps } from 'firebase/app';
 import { getFirestore } from 'firebase/firestore';
 import { getAuth } from 'firebase/auth';
+
+const STORAGE_CONFIG_KEY = 'opiklink_firebase_config';
+const STORAGE_DISABLED_KEY = 'opiklink_firebase_disabled';
 
 // Default static config resmi dari Firebase Console
 export const HARDCODED_FIREBASE_CONFIG = {
@@ -13,13 +16,45 @@ export const HARDCODED_FIREBASE_CONFIG = {
   measurementId: "G-2EWXCLRK1H"
 };
 
-export const getStoredFirebaseConfig = () => {
-  // Cek apakah hardcoded sudah diisi
-  if (HARDCODED_FIREBASE_CONFIG.apiKey && HARDCODED_FIREBASE_CONFIG.projectId) {
-    return HARDCODED_FIREBASE_CONFIG;
+export const isFirebaseExplicitlyDisabled = () => {
+  return localStorage.getItem(STORAGE_DISABLED_KEY) === 'true';
+};
+
+export const setFirebaseDisconnected = (disabled) => {
+  if (disabled) {
+    localStorage.setItem(STORAGE_DISABLED_KEY, 'true');
+  } else {
+    localStorage.removeItem(STORAGE_DISABLED_KEY);
   }
-  // Cek localStorage
-  const saved = localStorage.getItem('opiklink_firebase_config');
+  resetFirebaseCache();
+};
+
+export const saveStoredFirebaseConfig = (config) => {
+  localStorage.setItem(STORAGE_CONFIG_KEY, JSON.stringify(config));
+  localStorage.removeItem(STORAGE_DISABLED_KEY);
+  resetFirebaseCache();
+};
+
+export const clearStoredFirebaseConfig = () => {
+  localStorage.removeItem(STORAGE_CONFIG_KEY);
+  localStorage.setItem(STORAGE_DISABLED_KEY, 'true');
+  resetFirebaseCache();
+};
+
+export const hasDefaultFirebaseConfig = () => {
+  return Boolean(
+    (import.meta.env.VITE_FIREBASE_API_KEY && import.meta.env.VITE_FIREBASE_PROJECT_ID) ||
+    (HARDCODED_FIREBASE_CONFIG.apiKey && HARDCODED_FIREBASE_CONFIG.projectId)
+  );
+};
+
+export const getStoredFirebaseConfig = () => {
+  // Hormati pilihan "Putuskan" dari pengguna
+  if (isFirebaseExplicitlyDisabled()) {
+    return null;
+  }
+  // 1. Cek localStorage (override kustom dari FirebaseModal)
+  const saved = localStorage.getItem(STORAGE_CONFIG_KEY);
   if (saved) {
     try {
       const parsed = JSON.parse(saved);
@@ -28,7 +63,7 @@ export const getStoredFirebaseConfig = () => {
       console.error('Error parsing stored firebase config', e);
     }
   }
-  // Cek Vite environment variables jika ada
+  // 2. Cek Vite environment variables jika ada
   if (import.meta.env.VITE_FIREBASE_API_KEY && import.meta.env.VITE_FIREBASE_PROJECT_ID) {
     return {
       apiKey: import.meta.env.VITE_FIREBASE_API_KEY,
@@ -39,6 +74,10 @@ export const getStoredFirebaseConfig = () => {
       appId: import.meta.env.VITE_FIREBASE_APP_ID || '',
     };
   }
+  // 3. Fallback ke config bawaan resmi
+  if (HARDCODED_FIREBASE_CONFIG.apiKey && HARDCODED_FIREBASE_CONFIG.projectId) {
+    return HARDCODED_FIREBASE_CONFIG;
+  }
   return null;
 };
 
@@ -46,13 +85,46 @@ export const isFirebaseConfigured = () => {
   return getStoredFirebaseConfig() !== null;
 };
 
+let activeConfigSignature = null;
+let appInstance = null;
 let dbInstance = null;
 let authInstance = null;
+
+export const resetFirebaseCache = () => {
+  activeConfigSignature = null;
+  appInstance = null;
+  dbInstance = null;
+  authInstance = null;
+};
 
 export const getFirebaseApp = () => {
   const config = getStoredFirebaseConfig();
   if (!config) return null;
-  return getApps().length === 0 ? initializeApp(config) : getApp();
+
+  const signature = `${config.projectId}|${config.apiKey}|${config.appId || ''}`;
+  if (appInstance && activeConfigSignature === signature) {
+    return appInstance;
+  }
+
+  const existingApps = getApps();
+  const matched = existingApps.find(
+    (a) =>
+      a.options.projectId === config.projectId &&
+      a.options.apiKey === config.apiKey &&
+      (a.options.appId || '') === (config.appId || '')
+  );
+
+  if (matched) {
+    appInstance = matched;
+  } else {
+    const appName = existingApps.length === 0 ? '[DEFAULT]' : `opiklink-${config.projectId}-${Date.now()}`;
+    appInstance = appName === '[DEFAULT]' ? initializeApp(config) : initializeApp(config, appName);
+  }
+
+  activeConfigSignature = signature;
+  dbInstance = null;
+  authInstance = null;
+  return appInstance;
 };
 
 export const getFirebaseDb = () => {

@@ -70,7 +70,7 @@ export default function OrixMascot({ compact = false, customName = 'Lutfi' }) {
     setTimeout(() => setIsDiving(false), 700);
   };
 
-  const currentMessage = ORIX_MESSAGES[msgIndex].replace('Lutfi', customName || 'Lutfi');
+  const currentMessage = ORIX_MESSAGES[msgIndex].replaceAll('Lutfi', customName || 'Lutfi');
 
   const birdTransform = isDiving
     ? 'perspective(500px) translate(6px, 10px) rotate(-12deg) scale(1.1)'

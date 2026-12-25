@@ -57,7 +57,7 @@ export default function AuthModal({ isOpen, onClose, currentUser, showToast }) {
 
   return (
     <div className="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
-      <div className="maghrib-glass tech-corner-box bg-[#070a14]/95 rounded-3xl max-w-md w-full p-6 space-y-5 shadow-2xl border border-[#818cf8]/30 text-white">
+      <div className="maghrib-card bg-[#070a14]/95 rounded-3xl max-w-md w-full p-6 space-y-5 shadow-2xl border border-[#818cf8]/30 text-white">
         {/* HEADER */}
         <div className="flex items-start justify-between">
           <div className="flex items-center gap-3">

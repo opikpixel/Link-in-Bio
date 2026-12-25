@@ -1,5 +1,7 @@
 import React, { useState } from 'react';
 import { X, Download, Copy, Check, Globe, Code2, FileJson, Upload, Edit3 } from 'lucide-react';
+import { escapeHtml, getSafeUrl, getSafeImageUrl, sanitizeCssColor } from '../data/defaultState';
+import { getSocialIconSvgMarkup } from './SocialIcon';
 
 export default function ExportModal({
   isOpen,
@@ -67,23 +69,30 @@ export default function ExportModal({
 
   const downloadStandaloneHtml = () => {
     const activeLinks = links.filter((l) => l.enabled !== false);
+    const safeName = escapeHtml(profile.name || 'Link in Bio');
+    const safeRole = escapeHtml(profile.role || '');
+    const safeBio = escapeHtml(profile.bio || '');
+    const safeAvatar = escapeHtml(getSafeImageUrl(profile.avatar));
+    const safeTextColor = sanitizeCssColor(appearance.textColor, '#FFFFFF');
+    const safeSolidBg = sanitizeCssColor(appearance.solidBgColor, '#070a14');
+    const safeCustomBg = getSafeImageUrl(appearance.customImageData).replace(/[<>'"\\()\r\n]/g, (c) =>
+      c === '<' ? '\\3c ' : c === '>' ? '\\3e ' : `\\${c}`
+    );
+    const overlayAlpha = (appearance.imageOverlayOpacity ?? 45) / 100;
+
     const bgStyle =
-      appearance.bgMode === 'image' && appearance.customImageData
-        ? `background: linear-gradient(rgba(7,10,20,${
-            (appearance.imageOverlayOpacity || 45) / 100
-          }), rgba(31,20,48,${
-            (appearance.imageOverlayOpacity || 45) / 100
-          })), url('${appearance.customImageData}'); background-size: cover; background-position: center; background-attachment: fixed;`
+      appearance.bgMode === 'image' && safeCustomBg
+        ? `background: linear-gradient(rgba(7,10,20,${overlayAlpha}), rgba(31,20,48,${overlayAlpha})), url("${safeCustomBg}"); background-size: cover; background-position: center; background-attachment: fixed;`
         : appearance.bgMode === 'solid'
-        ? `background-color: ${appearance.solidBgColor || '#070a14'};`
-        : `background: linear-gradient(180deg, #070a14 0%, #131129 50%, #1f1430 100%); background-size: 300% 300%; animation: aurora 12s ease infinite;`;
+        ? `background-color: ${safeSolidBg};`
+        : `background: linear-gradient(-45deg, #070a14, #0f1026, #1f1430, #131129, #070a14); background-size: 300% 300%; animation: aurora 12s ease infinite;`;
 
     const htmlStr = `<!DOCTYPE html>
 <html lang="id">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>${profile.name || 'Link in Bio'}</title>
+  <title>${safeName}</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
@@ -93,7 +102,7 @@ export default function ExportModal({
       font-family: 'Plus Jakarta Sans', sans-serif;
       margin: 0;
       min-height: 100vh;
-      color: ${appearance.textColor || '#FFFFFF'};
+      color: ${safeTextColor};
       ${bgStyle}
       display: flex;
       flex-direction: column;
@@ -176,6 +185,7 @@ export default function ExportModal({
       height: 34px;
       border-radius: 9999px;
       background: #070a14;
+      color: #38bdf8;
       border: 1px solid rgba(56,189,248,0.4);
       display: flex;
       align-items: center;
@@ -204,32 +214,35 @@ export default function ExportModal({
 </head>
 <body>
   <div class="container">
-    <img src="${profile.avatar}" alt="${profile.name}" class="avatar">
-    <h1>${profile.name}</h1>
-    ${profile.role ? `<p class="role">&gt; ${profile.role}</p>` : ''}
-    ${profile.bio ? `<p class="bio">${profile.bio}</p>` : ''}
+    ${safeAvatar ? `<img src="${safeAvatar}" alt="${safeName}" class="avatar">` : ''}
+    <h1>${safeName}</h1>
+    ${safeRole ? `<p class="role">&gt; ${safeRole}</p>` : ''}
+    ${safeBio ? `<p class="bio">${safeBio}</p>` : ''}
     
     <div class="links-list">
       ${activeLinks
-        .map(
-          (l) => `
-      <a href="${l.url}" target="_blank" rel="noopener noreferrer" class="link-card">
+        .map((l) => {
+          const safeHref = escapeHtml(getSafeUrl(l.url));
+          const safeTitle = escapeHtml(l.title || '');
+          const safeCustomIcon = l.iconType === 'custom' ? escapeHtml(getSafeImageUrl(l.iconValue)) : '';
+          const iconMarkup = safeCustomIcon
+            ? `<img src="${safeCustomIcon}" alt="icon">`
+            : getSocialIconSvgMarkup(l.iconValue);
+          const targetAttr = safeHref === '#' ? '' : ' target="_blank" rel="noopener noreferrer"';
+          return `
+      <a href="${safeHref}"${targetAttr} class="link-card">
         <div class="icon-box">
-          ${
-            l.iconType === 'custom' && l.iconValue
-              ? `<img src="${l.iconValue}" alt="icon">`
-              : `<span>⚡</span>`
-          }
+          ${iconMarkup}
         </div>
-        <div class="link-title">${l.title}</div>
+        <div class="link-title">${safeTitle}</div>
         <span class="arrow">[↗]</span>
-      </a>`
-        )
+      </a>`;
+        })
         .join('')}
     </div>
 
     <footer>
-      <p>© ${new Date().getFullYear()} ${profile.name} • [ OPIKZ // ORIX STUDIO ]</p>
+      <p>© ${new Date().getFullYear()} ${safeName} • [ OPIKZ // ORIX STUDIO ]</p>
     </footer>
   </div>
 </body>
@@ -250,7 +263,7 @@ export default function ExportModal({
 
   return (
     <div className="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
-      <div className="maghrib-glass tech-corner-box bg-[#070a14]/95 rounded-3xl max-w-lg w-full p-6 space-y-5 shadow-2xl border border-[#818cf8]/30 text-white max-h-[90vh] overflow-y-auto">
+      <div className="maghrib-card bg-[#070a14]/95 rounded-3xl max-w-lg w-full p-6 space-y-5 shadow-2xl border border-[#818cf8]/30 text-white max-h-[90vh] overflow-y-auto">
         <div className="flex items-start justify-between">
           <div>
             <h3 className="text-base font-extrabold text-[#facc15] tracking-tight italic">

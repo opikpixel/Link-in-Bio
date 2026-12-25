@@ -473,9 +473,9 @@ export default function AppearanceEditor({
               className="tactile-box p-3.5 rounded-2xl text-left flex items-center justify-between gap-3"
             >
               <div>
-                <div className="text-xs font-bold text-white">🦉 Pet Interaktif "Orix"</div>
+                <div className="text-xs font-bold text-white">🐦 Pet Interaktif "Orix"</div>
                 <div className="text-[11px] text-slate-400">
-                  Burung hantu yang bisa melirik kursor & disapa pengunjung
+                  Tactical Kingfisher yang bisa melirik kursor & disapa pengunjung
                 </div>
               </div>
               <span

@@ -1,14 +1,16 @@
 import React from 'react';
-import { ArrowUpRight } from 'lucide-react';
-import SocialIcon from './SocialIcon';
 import OrixMascot from './OrixMascot';
-import MaghribLandscapeWallpaper from './MaghribLandscapeWallpaper';
 import {
-  ParticleEffectLayer,
   TypewriterRole,
   KineticHeader,
   SectionPillTag,
 } from './SpecialEffects';
+import {
+  getAppearanceFlags,
+  getBioBackgroundProps,
+  BioBackgroundLayer,
+  BioLinkItem,
+} from './BioShared';
 
 export default function PhonePreview({
   profile,
@@ -17,26 +19,8 @@ export default function PhonePreview({
   onLinkClick,
 }) {
   const activeLinks = links.filter((l) => l.enabled !== false);
-  const particleMode = appearance.particleEffect || 'cyber-fireflies';
-  const isPillGhost = (appearance.buttonStyle || 'pill-ghost') === 'pill-ghost';
-  const isTypewriterOn = appearance.enableTypewriter !== false;
-  const isKineticOn = Boolean(appearance.enableKineticHeader);
-  const isOrixPetOn = appearance.showOrixPet !== false;
-  const isScenicOn = appearance.showScenicLandscape !== false;
-
-  const getBackgroundClass = () => {
-    if (appearance.bgMode === 'aurora') {
-      return `aurora-bg ${appearance.auroraClass || 'aurora-maghrib'}`;
-    }
-    return '';
-  };
-
-  const getBackgroundStyle = () => {
-    if (appearance.bgMode === 'solid') {
-      return { backgroundColor: appearance.solidBgColor || '#070a14' };
-    }
-    return {};
-  };
+  const { isPillGhost, isTypewriterOn, isKineticOn, isOrixPetOn } = getAppearanceFlags(appearance);
+  const bg = getBioBackgroundProps(appearance);
 
   return (
     <div className="flex flex-col items-center">
@@ -48,33 +32,10 @@ export default function PhonePreview({
       <div className="w-[345px] h-[690px] rounded-[48px] p-3 bg-[#070a14] border-2 border-slate-700/80 shadow-[6px_6px_0px_#04060e] relative select-none">
         {/* DYNAMIC SCREEN */}
         <div
-          className={`w-full h-full rounded-[38px] overflow-y-auto relative flex flex-col justify-between transition-all ${getBackgroundClass()}`}
-          style={{
-            ...getBackgroundStyle(),
-            color: appearance.textColor || '#FFFFFF',
-          }}
+          className={`w-full h-full rounded-[38px] overflow-y-auto relative flex flex-col justify-between transition-all ${bg.className}`}
+          style={bg.style}
         >
-          {/* Scenic Landscape (Moon, Trees & Mountains) */}
-          {appearance.bgMode === 'aurora' && isScenicOn && (
-            <MaghribLandscapeWallpaper className="absolute inset-0 pointer-events-none z-0 opacity-90" />
-          )}
-
-          {/* Particle Effect Layer */}
-          <ParticleEffectLayer mode={particleMode} compact={true} />
-
-          {/* Custom Image Wallpaper Layer */}
-          {appearance.bgMode === 'image' && appearance.customImageData && (
-            <div
-              className="absolute inset-0 bg-cover bg-center z-0 pointer-events-none"
-              style={{
-                backgroundImage: `linear-gradient(rgba(7,10,20,${
-                  (appearance.imageOverlayOpacity || 45) / 100
-                }), rgba(31,20,48,${
-                  (appearance.imageOverlayOpacity || 45) / 100
-                })), url('${appearance.customImageData}')`,
-              }}
-            ></div>
-          )}
+          <BioBackgroundLayer appearance={appearance} compact={true} />
 
           {/* SCREEN CONTENT */}
           <div className="relative z-10 px-4 pt-7 pb-6 flex-1 flex flex-col items-center text-center">
@@ -125,50 +86,14 @@ export default function PhonePreview({
                 </div>
               ) : (
                 activeLinks.map((item, idx) => (
-                  <a
+                  <BioLinkItem
                     key={item.id || idx}
-                    href={item.url}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    onClick={() => {
-                      if (onLinkClick) onLinkClick(item.id);
-                    }}
-                    style={
-                      isPillGhost
-                        ? {
-                            background: 'rgba(15, 23, 42, 0.82)',
-                            color: appearance.cardTextColor || '#FFFFFF',
-                          }
-                        : {
-                            background: appearance.cardBgColor || 'rgba(15, 23, 42, 0.80)',
-                            color: appearance.cardTextColor || '#FFFFFF',
-                            border: '1.5px solid rgba(148, 163, 184, 0.28)',
-                          }
-                    }
-                    className={`glass-btn flex items-center gap-3 w-full py-2.5 px-3.5 transition-all duration-200 active:scale-[0.98] group ${
-                      isPillGhost
-                        ? 'ghost-pill-btn rounded-full'
-                        : 'rounded-2xl hover:border-[#facc15]'
-                    }`}
-                  >
-                    <div
-                      className={`w-8 h-8 flex items-center justify-center shrink-0 overflow-hidden border border-slate-700 bg-[#070a14]/80 text-[#38bdf8] group-hover:text-[#facc15] group-hover:border-[#facc15]/60 transition ${
-                        isPillGhost ? 'rounded-full' : 'rounded-xl'
-                      }`}
-                    >
-                      <SocialIcon
-                        type={item.iconType}
-                        value={item.iconValue}
-                        className="w-4 h-4"
-                      />
-                    </div>
-
-                    <div className="font-semibold text-xs sm:text-sm truncate flex-1 group-hover:text-[#facc15] transition">
-                      {item.title}
-                    </div>
-
-                    <ArrowUpRight className="w-4 h-4 opacity-50 group-hover:opacity-100 group-hover:text-[#facc15] transition shrink-0" />
-                  </a>
+                    item={item}
+                    appearance={appearance}
+                    isPillGhost={isPillGhost}
+                    compact={true}
+                    onLinkClick={onLinkClick}
+                  />
                 ))
               )}
             </div>
