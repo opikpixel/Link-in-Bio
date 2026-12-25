@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { Share2, Check, SlidersHorizontal } from 'lucide-react';
-import OrixMascot from './OrixMascot';
+import TirakaMascot from './TirakaMascot';
 import {
   TypewriterRole,
   KineticHeader,
@@ -21,7 +21,7 @@ export default function PublicBioPage({
 }) {
   const [copied, setCopied] = useState(false);
   const activeLinks = links.filter((l) => l.enabled !== false);
-  const { isPillGhost, isTypewriterOn, isKineticOn, isOrixPetOn } = getAppearanceFlags(appearance);
+  const { isPillGhost, isTypewriterOn, isKineticOn, isTirakaPetOn } = getAppearanceFlags(appearance);
   const bg = getBioBackgroundProps(appearance);
 
   const handleShare = async () => {
@@ -127,9 +127,9 @@ export default function PublicBioPage({
           ))}
         </div>
 
-        {/* INTERACTIVE PET ORIX THE TACTICAL KINGFISHER DI HALAMAN PUBLIK */}
-        {isOrixPetOn && (
-          <OrixMascot compact={false} customName={profile.name?.split(' ')[0]} />
+        {/* INTERACTIVE PET TIRAKA THE TACTICAL KINGFISHER DI HALAMAN PUBLIK */}
+        {isTirakaPetOn && (
+          <TirakaMascot compact={false} customName={profile.name?.split(' ')[0]} />
         )}
       </main>
 

@@ -1,22 +1,22 @@
 import React, { useState, useEffect, useRef } from 'react';
-import orixKingfisher from '../assets/orix-kingfisher.png';
+import tirakaKingfisher from '../assets/tiraka-kingfisher.png';
 
-const ORIX_MESSAGES = [
-  'Halo, aku Orix si Tactical Kingfisher! Selamat datang di profil Lutfi ⚡',
+const TIRAKA_MESSAGES = [
+  'Halo, aku Tiraka si Tactical Kingfisher! Selamat datang di profil Lutfi ⚡',
   'Map the chaos, strike with clarity. 🎯',
   'Pilih tautan di atas — aku siap menukik 45° ke tujuanmu! 🚀',
   'Terima kasih sudah mampir & menyapaku! Semoga harimu presisi ✨',
-  'Radar Orix aktif! Semua tautan siap dieksekusi dengan akurasi mutlak 🔷',
+  'Radar Tiraka aktif! Semua tautan siap dieksekusi dengan akurasi mutlak 🔷',
 ];
 
 /**
- * INTERACTIVE ORIX THE TACTICAL KINGFISHER
+ * INTERACTIVE TIRAKA THE TACTICAL KINGFISHER
  * Maskot / Virtual Pet interaktif di tampilan publik:
- * - Badan Orix condong (tilt 3D) mengikuti arah kursor/sentuhan
+ * - Badan Tiraka condong (tilt 3D) mengikuti arah kursor/sentuhan
  * - Melayang halus (hover idle) & menukik 45° saat diklik/disapa
  * - Memunculkan balon sapaan interaktif & percikan energi Ember/Cyan
  */
-export default function OrixMascot({ compact = false, customName = 'Lutfi' }) {
+export default function TirakaMascot({ compact = false, customName = 'Lutfi' }) {
   const birdRef = useRef(null);
   const [tilt, setTilt] = useState({ x: 0, y: 0 });
   const [isDiving, setIsDiving] = useState(false);
@@ -66,11 +66,11 @@ export default function OrixMascot({ compact = false, customName = 'Lutfi' }) {
     setIsDiving(true);
     setPetCount((prev) => prev + 1);
     setShowBubble(true);
-    setMsgIndex((prev) => (prev + 1) % ORIX_MESSAGES.length);
+    setMsgIndex((prev) => (prev + 1) % TIRAKA_MESSAGES.length);
     setTimeout(() => setIsDiving(false), 700);
   };
 
-  const currentMessage = ORIX_MESSAGES[msgIndex].replaceAll('Lutfi', customName || 'Lutfi');
+  const currentMessage = TIRAKA_MESSAGES[msgIndex].replaceAll('Lutfi', customName || 'Lutfi');
 
   const birdTransform = isDiving
     ? 'perspective(500px) translate(6px, 10px) rotate(-12deg) scale(1.1)'
@@ -83,15 +83,15 @@ export default function OrixMascot({ compact = false, customName = 'Lutfi' }) {
       }`}
     >
       <style>{`
-        @keyframes orix-float {
+        @keyframes tiraka-float {
           0%, 100% { transform: translateY(0); }
           50% { transform: translateY(-6px); }
         }
-        @keyframes orix-glow {
+        @keyframes tiraka-glow {
           0%, 100% { opacity: 0.55; transform: scale(1); }
           50% { opacity: 0.9; transform: scale(1.08); }
         }
-        @keyframes orix-spark {
+        @keyframes tiraka-spark {
           0% { opacity: 1; transform: translate(0, 0) scale(1); }
           100% { opacity: 0; transform: translate(var(--sx), var(--sy)) scale(0.3); }
         }
@@ -107,7 +107,7 @@ export default function OrixMascot({ compact = false, customName = 'Lutfi' }) {
         >
           <div className="flex items-center justify-between gap-2 mb-0.5">
             <span className="text-[10px] font-mono font-bold text-[#06B6D4] uppercase tracking-wider">
-              ORIX // TACTICAL KINGFISHER{' '}
+              TIRAKA // TACTICAL KINGFISHER{' '}
               {petCount > 0 ? <span className="text-[#F97316]">• ♥ {petCount}</span> : ''}
             </span>
             <span className="text-[10px] text-slate-400">×</span>
@@ -116,22 +116,22 @@ export default function OrixMascot({ compact = false, customName = 'Lutfi' }) {
         </div>
       )}
 
-      {/* TOMBOL / KARAKTER ORIX THE TACTICAL KINGFISHER */}
+      {/* TOMBOL / KARAKTER TIRAKA THE TACTICAL KINGFISHER */}
       <button
         type="button"
         onClick={handleInteract}
-        title="Klik untuk menyapa Orix The Tactical Kingfisher!"
+        title="Klik untuk menyapa Tiraka The Tactical Kingfisher!"
         className="group relative flex flex-col items-center focus:outline-none"
       >
         <div
           ref={birdRef}
           className={`relative ${compact ? 'w-20 h-20' : 'w-28 h-28'}`}
-          style={{ animation: 'orix-float 3.2s ease-in-out infinite' }}
+          style={{ animation: 'tiraka-float 3.2s ease-in-out infinite' }}
         >
-          {/* Ambient Glow Cyan/Azure di belakang Orix */}
+          {/* Ambient Glow Cyan/Azure di belakang Tiraka */}
           <div
             className="absolute -inset-2 rounded-full bg-[radial-gradient(circle,rgba(6,182,212,0.45)_0%,rgba(2,132,199,0.2)_45%,transparent_72%)] blur-md pointer-events-none"
-            style={{ animation: 'orix-glow 3.2s ease-in-out infinite' }}
+            style={{ animation: 'tiraka-glow 3.2s ease-in-out infinite' }}
           />
 
           {/* Gambar Maskot */}
@@ -145,8 +145,8 @@ export default function OrixMascot({ compact = false, customName = 'Lutfi' }) {
             }}
           >
             <img
-              src={orixKingfisher}
-              alt="Orix The Tactical Kingfisher"
+              src={tirakaKingfisher}
+              alt="Tiraka The Tactical Kingfisher"
               draggable={false}
               className="w-full h-full object-cover scale-110 group-hover:scale-[1.18] transition-transform duration-500"
             />
@@ -171,7 +171,7 @@ export default function OrixMascot({ compact = false, customName = 'Lutfi' }) {
                     boxShadow: `0 0 8px ${s.c}`,
                     '--sx': s.sx,
                     '--sy': s.sy,
-                    animation: 'orix-spark 0.65s ease-out forwards',
+                    animation: 'tiraka-spark 0.65s ease-out forwards',
                   }}
                 />
               ))}
@@ -181,7 +181,7 @@ export default function OrixMascot({ compact = false, customName = 'Lutfi' }) {
 
         {/* Label Interaktif Kecil */}
         <span className="mt-2 px-2.5 py-0.5 rounded-full bg-[#0A253D]/90 border border-[#0284C7]/40 group-hover:border-[#F97316] text-[10px] font-mono text-[#CBD5E1] group-hover:text-[#F97316] transition shadow-xs">
-          🐦 Orix • Klik untuk sapa
+          🐦 Tiraka • Klik untuk sapa
         </span>
       </button>
     </div>

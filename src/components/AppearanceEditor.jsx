@@ -67,7 +67,7 @@ export default function AppearanceEditor({
       particleEffect: 'cyber-fireflies',
       enableTypewriter: true,
       enableKineticHeader: false,
-      showOrixPet: true,
+      showTirakaPet: true,
     });
     showToast('Preset Brand Maghrib Twilight diterapkan!');
   };
@@ -76,7 +76,7 @@ export default function AppearanceEditor({
   const isPillGhost = (appearance.buttonStyle || 'pill-ghost') === 'pill-ghost';
   const isTypewriterOn = appearance.enableTypewriter !== false;
   const isKineticOn = Boolean(appearance.enableKineticHeader);
-  const isOrixPetOn = appearance.showOrixPet !== false;
+  const isTirakaPetOn = appearance.showTirakaPet !== false;
   const isScenicOn = appearance.showScenicLandscape !== false;
 
   return (
@@ -90,7 +90,7 @@ export default function AppearanceEditor({
               Tampilan & Efek Visual
             </h1>
             <p className="text-xs text-[#cbd5e1] mt-0.5">
-              Atur profil, latar pemandangan senja, partikel, dan maskot interaktif Orix.
+              Atur profil, latar pemandangan senja, partikel, dan maskot interaktif Tiraka.
             </p>
           </div>
           <button
@@ -410,7 +410,7 @@ export default function AppearanceEditor({
         )}
       </div>
 
-      {/* 03 // EFEK PARTIKEL & PET INTERAKTIF ORIX */}
+      {/* 03 // EFEK PARTIKEL & PET INTERAKTIF TIRAKA */}
       <div className="maghrib-card rounded-3xl p-5 sm:p-6 space-y-5">
         <CardStepHeader number="03" category="PARTIKEL & MASKOT INTERAKTIF" status="CUSTOM" />
 
@@ -466,26 +466,26 @@ export default function AppearanceEditor({
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-            {/* 1. Pet Interaktif Orix */}
+            {/* 1. Pet Interaktif Tiraka */}
             <button
               type="button"
-              onClick={() => setAppearance({ ...appearance, showOrixPet: !isOrixPetOn })}
+              onClick={() => setAppearance({ ...appearance, showTirakaPet: !isTirakaPetOn })}
               className="tactile-box p-3.5 rounded-2xl text-left flex items-center justify-between gap-3"
             >
               <div>
-                <div className="text-xs font-bold text-white">🐦 Pet Interaktif "Orix"</div>
+                <div className="text-xs font-bold text-white">🐦 Pet Interaktif "Tiraka"</div>
                 <div className="text-[11px] text-slate-400">
                   Tactical Kingfisher yang bisa melirik kursor & disapa pengunjung
                 </div>
               </div>
               <span
                 className={`px-2 py-0.5 rounded text-[10px] font-mono font-bold border shrink-0 ${
-                  isOrixPetOn
+                  isTirakaPetOn
                     ? 'bg-emerald-500/15 text-emerald-300 border-emerald-500/40'
                     : 'bg-slate-900 text-slate-500 border-slate-700'
                 }`}
               >
-                {isOrixPetOn ? 'AKTIF' : 'OFF'}
+                {isTirakaPetOn ? 'AKTIF' : 'OFF'}
               </span>
             </button>
 

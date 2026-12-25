@@ -242,7 +242,7 @@ export default function ExportModal({
     </div>
 
     <footer>
-      <p>© ${new Date().getFullYear()} ${safeName} • [ OPIKZ // ORIX STUDIO ]</p>
+      <p>© ${new Date().getFullYear()} ${safeName} • [ OPIKZ // TIRAKA STUDIO ]</p>
     </footer>
   </div>
 </body>

@@ -106,7 +106,7 @@ export const DEFAULT_STATE = {
     particleEffect: 'cyber-fireflies', // 'cyber-fireflies' | 'neural-matrix' | 'starfield' | 'none'
     enableTypewriter: true,
     enableKineticHeader: false,
-    showOrixPet: true, // Tampilkan Pet Interaktif Orix di halaman publik
+    showTirakaPet: true, // Tampilkan Pet Interaktif Tiraka di halaman publik
   },
   links: [
     {

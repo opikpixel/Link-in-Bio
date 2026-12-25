@@ -1,5 +1,5 @@
 import React from 'react';
-import OrixMascot from './OrixMascot';
+import TirakaMascot from './TirakaMascot';
 import {
   TypewriterRole,
   KineticHeader,
@@ -19,7 +19,7 @@ export default function PhonePreview({
   onLinkClick,
 }) {
   const activeLinks = links.filter((l) => l.enabled !== false);
-  const { isPillGhost, isTypewriterOn, isKineticOn, isOrixPetOn } = getAppearanceFlags(appearance);
+  const { isPillGhost, isTypewriterOn, isKineticOn, isTirakaPetOn } = getAppearanceFlags(appearance);
   const bg = getBioBackgroundProps(appearance);
 
   return (
@@ -98,9 +98,9 @@ export default function PhonePreview({
               )}
             </div>
 
-            {/* INTERACTIVE PET ORIX DI DALAM PREVIEW */}
-            {isOrixPetOn && (
-              <OrixMascot compact={true} customName={profile.name?.split(' ')[0]} />
+            {/* INTERACTIVE PET TIRAKA DI DALAM PREVIEW */}
+            {isTirakaPetOn && (
+              <TirakaMascot compact={true} customName={profile.name?.split(' ')[0]} />
             )}
           </div>
 

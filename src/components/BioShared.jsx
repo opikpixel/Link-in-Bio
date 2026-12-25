@@ -11,7 +11,7 @@ export function getAppearanceFlags(appearance = {}) {
     isPillGhost: (appearance.buttonStyle || 'pill-ghost') === 'pill-ghost',
     isTypewriterOn: appearance.enableTypewriter !== false,
     isKineticOn: Boolean(appearance.enableKineticHeader),
-    isOrixPetOn: appearance.showOrixPet !== false,
+    isTirakaPetOn: appearance.showTirakaPet !== false,
     isScenicOn: appearance.showScenicLandscape !== false,
   };
 }
