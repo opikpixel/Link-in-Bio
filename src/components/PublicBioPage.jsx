@@ -205,7 +205,7 @@ export default function PublicBioPage({
           ))}
         </div>
 
-        {/* INTERACTIVE PET ORIX THE CYBER OWL DI HALAMAN PUBLIK */}
+        {/* INTERACTIVE PET ORIX THE TACTICAL KINGFISHER DI HALAMAN PUBLIK */}
         {isOrixPetOn && (
           <OrixMascot compact={false} customName={profile.name?.split(' ')[0]} />
         )}
